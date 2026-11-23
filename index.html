@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyBox - Portal Estudiantil Definitivo v2.0</title>
+    <title>StudyBox - Portal Estudiantil Definitivo v3.0</title>
     <style>
         :root {
             --bg-color: #e2e8f0;
@@ -145,7 +145,373 @@
     <section id="vista-agenda" class="vista" style="display: none;">
         <div class="tarjeta-seccion" style="text-align: left; padding: 22px;">
             <h3 style="margin-top: 0; font-size: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;" data-i18n="menu_agenda">✏️ Agenda de Tareas</h3>
-            
+            <!-- Botón "Plan de Emergencia" + progreso afuera en la agenda normal -->
+<div id="sb-emergencia-btn-wrap" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px 0;flex-wrap:wrap;">
+  <span id="sb-emergencia-progreso-mini" style="font-size:12px;color:#475569;font-weight:600;"></span>
+  <button id="sb-btn-abrir-emergencia" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#1d4ed8;color:#ffffff;font-weight:600;cursor:pointer;">
+    Plan de Emergencia
+  </button>
+</div>
+
+<!-- Ventana modal con fondo negro sólido (sin barra de progreso ni agregar rápido) -->
+<div id="sb-emergencia-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:#000000;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:470px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:16px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <strong>Plan de Emergencia / Rescate</strong>
+      <button id="sb-btn-cerrar-emergencia" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">Cerrar</button>
+    </div>
+
+    <!-- Tiempo disponible hoy (minutos u horas) -->
+    <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:14px;">
+      <label for="sb-emergencia-tiempo" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">
+        Tiempo disponible hoy
+      </label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="sb-emergencia-tiempo" type="number" min="5" max="24" step="1" value="60" style="width:90px;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;" />
+        <select id="sb-emergencia-unidad" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;">
+          <option value="min">Minutos</option>
+          <option value="hr">Horas</option>
+        </select>
+        <button id="sb-btn-generar-plan" type="button" style="flex:1;min-width:130px;padding:9px 12px;border-radius:8px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">
+          Ajustar plan
+        </button>
+      </div>
+    </div>
+
+    <!-- Plan compacto generado automáticamente -->
+    <div style="margin-bottom:14px;">
+      <div id="sb-emergencia-plan-titulo" style="font-size:13px;font-weight:600;margin-bottom:6px;color:#f8fafc;">Plan sugerido</div>
+      <div id="sb-emergencia-plan" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Pendientes de la agenda con ajuste opcional de dificultad -->
+    <div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#f8fafc;">Pendientes (cambia dificultad si gustas)</div>
+      <div id="sb-emergencia-lista" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STATE_KEY = "studybox_plan_emergencia_v2";
+
+  const btnWrap = document.getElementById("sb-emergencia-btn-wrap");
+  const progresoMini = document.getElementById("sb-emergencia-progreso-mini");
+  const btnAbrir = document.getElementById("sb-btn-abrir-emergencia");
+  const modal = document.getElementById("sb-emergencia-modal");
+  const btnCerrar = document.getElementById("sb-btn-cerrar-emergencia");
+
+  const inputTiempo = document.getElementById("sb-emergencia-tiempo");
+  const selectUnidad = document.getElementById("sb-emergencia-unidad");
+  const btnGenerar = document.getElementById("sb-btn-generar-plan");
+
+  const planTitulo = document.getElementById("sb-emergencia-plan-titulo");
+  const planBox = document.getElementById("sb-emergencia-plan");
+  const listaBox = document.getElementById("sb-emergencia-lista");
+
+  if (!modal || !btnAbrir) return;
+
+  let state = cargarEstado();
+
+  function cargarEstado() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        valorTiempo: Number(parsed.valorTiempo) || 60,
+        unidad: parsed.unidad === "hr" ? "hr" : "min",
+        dificultades: parsed.dificultades && typeof parsed.dificultades === "object" ? parsed.dificultades : {},
+        hechos: parsed.hechos && typeof parsed.hechos === "object" ? parsed.hechos : {}
+      };
+    } catch {
+      return { valorTiempo: 60, unidad: "min", dificultades: {}, hechos: {} };
+    }
+  }
+
+  function guardarEstado() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function minutosDisponibles() {
+    const val = Math.max(1, Number(inputTiempo ? inputTiempo.value : state.valorTiempo) || 60);
+    const uni = selectUnidad ? selectUnidad.value : state.unidad;
+    return uni === "hr" ? Math.round(val * 60) : Math.round(val);
+  }
+
+  function esVisible(el) {
+    if (!el) return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    let cur = el.parentElement;
+    while (cur && cur !== document.body) {
+      const pcs = window.getComputedStyle(cur);
+      if (pcs.display === "none" || pcs.visibility === "hidden") return false;
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function ubicarEnAgendaDeTareas() {
+    if (!btnWrap) return;
+    const candidatos = Array.from(document.querySelectorAll("section, div, article"));
+    const agenda = candidatos.find(el => {
+      if (el.contains(btnWrap) || modal.contains(el)) return false;
+      const t = (el.textContent || "").toLowerCase();
+      const tieneAgenda = t.includes("agenda") || t.includes("tareas") || t.includes("pendientes");
+      const noEsCalendario = !t.includes("crear evento con temporizador") && !t.includes("guardar evento y calcular días");
+      return tieneAgenda && noEsCalendario && el.offsetHeight > 80;
+    });
+
+    if (agenda && agenda.firstElementChild && agenda.firstElementChild !== btnWrap) {
+      agenda.insertBefore(btnWrap, agenda.firstElementChild);
+    }
+  }
+
+  // Clasifica ÚNICAMENTE usando el título del pendiente
+  function clasificarTitulo(titulo) {
+    const t = String(titulo || "").toLowerCase();
+    if (/\b(examen|exámenes|prueba|parcial|quiz|evaluaci[oó]n)\b/.test(t)) {
+      return { categoria: "Examen", dificultad: "alta", peso: 3 };
+    }
+    if (/\b(maqueta|prototipo|proyecto)\b/.test(t)) {
+      return { categoria: "Maqueta / Proyecto", dificultad: "alta", peso: 3 };
+    }
+    if (/\b(tarea|entrega|gu[ií]a|ejercicios|pr[aá]ctica|actividad)\b/.test(t)) {
+      return { categoria: "Tarea", dificultad: "media", peso: 2 };
+    }
+    if (/\b(evento|reuni[oó]n|ceremonia|junta)\b/.test(t)) {
+      return { categoria: "Evento", dificultad: "baja", peso: 1 };
+    }
+    return { categoria: "Pendiente", dificultad: "media", peso: 2 };
+  }
+
+  function pesoPorDificultad(dif) {
+    if (dif === "alta") return 3;
+    if (dif === "baja") return 1;
+    return 2;
+  }
+
+  function limpiarTituloExtraido(rawText) {
+    return String(rawText || "")
+      .replace(/📌|📅|🗓️|⏳|🕒|✅|❌/g, " ")
+      .replace(/vence:\s*\d{4}-\d{2}-\d{2}/gi, " ")
+      .replace(/\(\d{4}-\d{2}-\d{2}\)/g, " ")
+      .replace(/\b(eliminar|marcar hecha|completar|editar|borrar)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // Extrae pendientes únicos sin duplicar contenedores padres/hijos
+  function obtenerPendientesUnicos() {
+    const items = [];
+    const vistos = new Set();
+
+    const nodos = Array.from(document.querySelectorAll("li, div, p, label"));
+    const candidatos = nodos.filter(el => {
+      if (modal.contains(el) || btnWrap.contains(el)) return false;
+      if (!esVisible(el)) return false;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.length < 3 || txt.length > 220) return false;
+      if (/^fecha l[ií]mite/i.test(txt)) return false;
+
+      const tieneChk = Boolean(el.querySelector && el.querySelector('input[type="checkbox"]'));
+      const tieneAccion = /\b(vence:|eliminar|marcar hecha)\b/i.test(txt);
+      const tieneClave = /\b(examen|exámenes|prueba|parcial|maqueta|prototipo|proyecto|tarea|entrega|evento)\b/i.test(txt);
+      return (tieneChk || tieneAccion || tieneClave) && el.children.length <= 6;
+    });
+
+    for (const el of candidatos) {
+      // Si un contenedor padre contiene ya una tarjeta candidata más específica, saltamos el padre
+      const tieneHijaCandidata = candidatos.some(otra => otra !== el && el.contains(otra));
+      if (tieneHijaCandidata) continue;
+
+      const titulo = limpiarTituloExtraido(el.textContent);
+      if (!titulo || titulo.length < 3 || /^fecha l[ií]mite/i.test(titulo)) continue;
+
+      const key = titulo.toLowerCase();
+      if (vistos.has(key)) continue;
+      vistos.add(key);
+
+      const auto = clasificarTitulo(titulo);
+      const dif = state.dificultades[key] || auto.dificultad;
+      const chk = el.querySelector ? el.querySelector('input[type="checkbox"]') : null;
+      const hecho = state.hechos[key] !== undefined ? Boolean(state.hechos[key]) : Boolean(chk && chk.checked);
+
+      items.push({
+        key,
+        titulo,
+        categoria: auto.categoria,
+        dificultad: dif,
+        peso: pesoPorDificultad(dif),
+        hecho
+      });
+    }
+
+    return items;
+  }
+
+  // Progreso solo visible afuera en la agenda normal
+  function actualizarProgresoAfuera(pendientes) {
+    if (!progresoMini) return;
+    const total = pendientes.length;
+    const hechos = pendientes.filter(p => p.hecho).length;
+    if (total === 0) {
+      progresoMini.textContent = "Progreso: sin pendientes";
+      return;
+    }
+    const pct = Math.round((hechos / total) * 100);
+    progresoMini.textContent = `Progreso: ${pct}% (${hechos}/${total})`;
+  }
+
+  // Reparte automáticamente el tiempo disponible (minutos u horas) entre pendientes activos
+  function calcularPlanCompacto(pendientes, totalMin) {
+    const activos = pendientes
+      .filter(p => !p.hecho)
+      .sort((a, b) => b.peso - a.peso);
+
+    if (activos.length === 0) return [];
+
+    const sumaPesos = activos.reduce((acc, item) => acc + item.peso, 0) || 1;
+    let restante = Math.max(5, totalMin);
+    const plan = [];
+
+    for (let i = 0; i < activos.length; i++) {
+      if (restante <= 0) break;
+      const item = activos[i];
+      let mins;
+      if (i === activos.length - 1) {
+        mins = restante;
+      } else {
+        mins = Math.max(5, Math.round((item.peso / sumaPesos) * totalMin));
+        if (mins > restante) mins = restante;
+      }
+      plan.push({ ...item, minutos: mins });
+      restante -= mins;
+    }
+
+    return plan;
+  }
+
+  function render() {
+    inputTiempo.value = state.valorTiempo;
+    selectUnidad.value = state.unidad;
+
+    const pendientes = obtenerPendientesUnicos();
+    actualizarProgresoAfuera(pendientes);
+
+    const totalMin = minutosDisponibles();
+    const uniTxt = state.unidad === "hr" ? `${state.valorTiempo} h (${totalMin} min)` : `${totalMin} min`;
+    planTitulo.textContent = `Plan sugerido · ${uniTxt}`;
+
+    const plan = calcularPlanCompacto(pendientes, totalMin);
+    planBox.innerHTML = "";
+
+    if (plan.length === 0) {
+      const msg = document.createElement("div");
+      msg.style.cssText = "padding:10px;border-radius:8px;background:#1e293b;color:#cbd5e1;font-size:12px;";
+      msg.textContent = pendientes.length === 0
+        ? "No hay pendientes detectados en la agenda."
+        : "Todos los pendientes están marcados como hechos.";
+      planBox.appendChild(msg);
+    } else {
+      // Máximo de avisos: un bloque por pendiente activo
+      plan.forEach((b, idx) => {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:10px;border-radius:8px;background:#1e293b;border-left:4px solid #3b82f6;font-size:12px;line-height:1.4;";
+        card.innerHTML = `<strong>${idx + 1}. ${b.titulo}</strong> — <span style="color:#93c5fd;">${b.minutos} min</span> <span style="color:#94a3b8;">(${b.dificultad})</span>`;
+        planBox.appendChild(card);
+      });
+    }
+
+    listaBox.innerHTML = "";
+    if (pendientes.length === 0) {
+      const vacio = document.createElement("div");
+      vacio.style.cssText = "padding:10px;border-radius:8px;background:#1e293b;color:#94a3b8;font-size:12px;";
+      vacio.textContent = "Agrega tareas en tu agenda para verlas aquí.";
+      listaBox.appendChild(vacio);
+      return;
+    }
+
+    pendientes.forEach(p => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:8px;background:#1e293b;border:1px solid #334155;";
+
+      const left = document.createElement("label");
+      left.style.cssText = "display:flex;align-items:center;gap:8px;font-size:12px;flex:1;cursor:pointer;";
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = p.hecho;
+      chk.addEventListener("change", () => {
+        state.hechos[p.key] = chk.checked;
+        guardarEstado();
+        render();
+      });
+
+      const span = document.createElement("span");
+      span.style.textDecoration = p.hecho ? "line-through" : "none";
+      span.style.opacity = p.hecho ? "0.65" : "1";
+      span.innerHTML = `<strong>${p.titulo}</strong> <span style="color:#94a3b8;">· ${p.categoria}</span>`;
+
+      left.appendChild(chk);
+      left.appendChild(span);
+
+      const sel = document.createElement("select");
+      sel.style.cssText = "padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;";
+      ["baja", "media", "alta"].forEach(niv => {
+        const opt = document.createElement("option");
+        opt.value = niv;
+        opt.textContent = niv.charAt(0).toUpperCase() + niv.slice(1);
+        if (p.dificultad === niv) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener("change", () => {
+        state.dificultades[p.key] = sel.value;
+        guardarEstado();
+        render();
+      });
+
+      row.appendChild(left);
+      row.appendChild(sel);
+      listaBox.appendChild(row);
+    });
+  }
+
+  function aplicarTiempo() {
+    const val = Math.max(1, Number(inputTiempo.value) || 60);
+    state.valorTiempo = val;
+    state.unidad = selectUnidad.value === "hr" ? "hr" : "min";
+    guardarEstado();
+    render();
+  }
+
+  btnGenerar.addEventListener("click", aplicarTiempo);
+  inputTiempo.addEventListener("change", aplicarTiempo);
+  selectUnidad.addEventListener("change", aplicarTiempo);
+
+  btnAbrir.addEventListener("click", () => {
+    render();
+    modal.style.display = "flex";
+  });
+
+  btnCerrar.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  setInterval(() => {
+    ubicarEnAgendaDeTareas();
+    actualizarProgresoAfuera(obtenerPendientesUnicos());
+  }, 600);
+
+  ubicarEnAgendaDeTareas();
+  actualizarProgresoAfuera(obtenerPendientesUnicos());
+})();
+</script>
+
             <div style="margin: 15px 0; background: rgba(148,163,184,0.1); padding: 14px; border-radius: 14px; border: 1px solid var(--border-color);">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin-bottom: 6px;">
                     <span data-i18n="progreso_act">Progreso de Actividades</span>
@@ -196,6 +562,266 @@
 
                 <div id="nota-contenido" contenteditable="true" style="width: 100%; min-height: 200px; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); color: var(--text-color); outline: none; overflow-y: auto;"></div>
                 <p id="nota-fecha-info" style="font-size: 10px; color: var(--subtext-color); margin-top: 8px;"></p>
+              <!-- Botón "Tarjetas" (se reubica automáticamente junto a "+ Nueva Nota" si existe) -->
+<div id="sb-tarjetas-btn-wrap" style="display:inline-flex;align-items:center;margin:0 6px;">
+  <button id="sb-btn-abrir-tarjetas" type="button" style="padding:8px 12px;border-radius:8px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">
+    Tarjetas <span id="sb-badge-count">(0)</span>
+  </button>
+</div>
+
+<!-- Ventana aparte con fondo completamente negro -->
+<div id="sb-flash-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:#000000;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:440px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <strong>Modo Tarjetas</strong>
+      <button id="sb-btn-cerrar-modal" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">Cerrar</button>
+    </div>
+
+    <div id="sb-flash-stats" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">0 en mazo · 0 apartadas · Ronda 1</div>
+
+    <div id="sb-flash-empty" style="padding:12px;border-radius:10px;background:#1e293b;color:#cbd5e1;font-size:13px;line-height:1.45;">
+      No hay tarjetas todavía. Escribe líneas en tu nota con el formato <strong>Pregunta o concepto :: respuesta</strong> (los párrafos normales se ignoran). Este mensaje se ocultará en cuanto exista al menos una tarjeta.
+    </div>
+
+    <div id="sb-flash-active" style="display:none;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button id="sb-btn-barajear" type="button">Barajear</button>
+        <button id="sb-btn-falle" type="button">Fallé / Volver a mezclar</button>
+        <button id="sb-btn-borrar" type="button">Borrar tarjeta</button>
+        <button id="sb-btn-reiniciar-ronda" type="button">Reiniciar ronda</button>
+      </div>
+
+      <!-- Tarjeta con botón interno para ver/ocultar respuesta -->
+      <div id="sb-card-stage" style="padding:18px 16px;border-radius:12px;background:#1e293b;border:1px solid #475569;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;text-align:center;">
+        <div id="sb-card-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;">Pregunta</div>
+        <div id="sb-card-texto" title="Toca para pasar y apartar" style="cursor:pointer;user-select:none;font-size:19px;font-weight:600;padding:6px 4px;width:100%;"></div>
+        <button id="sb-btn-respuesta" type="button" style="padding:7px 14px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-weight:600;cursor:pointer;">
+          Ver respuesta
+        </button>
+      </div>
+
+      <div style="margin-top:8px;font-size:12px;color:#94a3b8;">
+        Usa <strong>Ver respuesta</strong> para comprobar; toca el texto de la tarjeta para pasarla y apartarla.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const notaEl = document.getElementById("nota-contenido");
+  const btnWrap = document.getElementById("sb-tarjetas-btn-wrap");
+  const modal = document.getElementById("sb-flash-modal");
+  const btnAbrir = document.getElementById("sb-btn-abrir-tarjetas");
+  const btnCerrar = document.getElementById("sb-btn-cerrar-modal");
+  const badgeCount = document.getElementById("sb-badge-count");
+
+  const avisoVacio = document.getElementById("sb-flash-empty");
+  const zonaActiva = document.getElementById("sb-flash-active");
+  const cardLabel = document.getElementById("sb-card-label");
+  const cardTexto = document.getElementById("sb-card-texto");
+  const btnRespuesta = document.getElementById("sb-btn-respuesta");
+  const stats = document.getElementById("sb-flash-stats");
+
+  const btnBarajear = document.getElementById("sb-btn-barajear");
+  const btnFalle = document.getElementById("sb-btn-falle");
+  const btnBorrar = document.getElementById("sb-btn-borrar");
+  const btnReiniciar = document.getElementById("sb-btn-reiniciar-ronda");
+
+  if (!notaEl || !modal) return;
+
+  let mazo = [];
+  let apartadas = [];
+  let ronda = 1;
+  let firmaAnterior = "";
+  let viendoRespuesta = false;
+
+  // Coloca el botón "Tarjetas" junto a "+ Nueva Nota" si existe en el DOM
+  function ubicarBotonEnCabecera() {
+    if (!btnWrap || !btnAbrir) return;
+    const candidatos = Array.from(document.querySelectorAll("button, a, div, span"));
+    const btnNuevaNota = candidatos.find(el => {
+      if (el === btnAbrir || el === btnWrap || btnWrap.contains(el)) return false;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return txt.includes("Nueva Nota") && el.children.length === 0;
+    });
+
+    if (btnNuevaNota && btnNuevaNota.parentElement) {
+      btnNuevaNota.parentElement.insertBefore(btnWrap, btnNuevaNota);
+    }
+  }
+
+  function leerTextoNota() {
+    if (typeof notaEl.value === "string") return notaEl.value;
+    return notaEl.innerText || notaEl.textContent || "";
+  }
+
+  function extraerTarjetas(texto) {
+    return String(texto || "")
+      .split(/\r?\n/)
+      .map((linea, idx) => ({ linea: linea.trim(), idx }))
+      .filter(({ linea }) => linea.includes("::"))
+      .map(({ linea, idx }) => {
+        const sep = linea.indexOf("::");
+        const pregunta = linea.slice(0, sep).trim();
+        const respuesta = linea.slice(sep + 2).trim();
+        return pregunta && respuesta ? { id: `${idx}-${pregunta}`, pregunta, respuesta, linea } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function barajearArray(arr) {
+    const copia = [...arr];
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function insertarAleatoriaNoPrimera(arr, tarjeta) {
+    if (arr.length === 0) return [tarjeta];
+    const pos = 1 + Math.floor(Math.random() * arr.length);
+    const copia = [...arr];
+    copia.splice(pos, 0, tarjeta);
+    return copia;
+  }
+
+  function reutilizarApartadasSiTerminoRonda() {
+    if (mazo.length === 0 && apartadas.length > 0) {
+      mazo = barajearArray(apartadas);
+      apartadas = [];
+      ronda += 1;
+      viendoRespuesta = false;
+    }
+  }
+
+  function sincronizarDesdeNota() {
+    const detectadas = extraerTarjetas(leerTextoNota());
+    const firmaActual = detectadas.map(t => `${t.pregunta}|${t.respuesta}|${t.linea}`).join("||");
+
+    if (firmaActual !== firmaAnterior) {
+      firmaAnterior = firmaActual;
+      mazo = detectadas;
+      apartadas = [];
+      ronda = 1;
+      viendoRespuesta = false;
+    } else {
+      reutilizarApartadasSiTerminoRonda();
+    }
+
+    render();
+  }
+
+  function render() {
+    const totalTarjetas = mazo.length + apartadas.length;
+    if (badgeCount) badgeCount.textContent = `(${totalTarjetas})`;
+    stats.textContent = `${mazo.length} en mazo · ${apartadas.length} apartadas · Ronda ${ronda}`;
+
+    if (totalTarjetas === 0) {
+      avisoVacio.style.display = "block";
+      zonaActiva.style.display = "none";
+      cardTexto.textContent = "";
+      viendoRespuesta = false;
+      return;
+    }
+
+    reutilizarApartadasSiTerminoRonda();
+    stats.textContent = `${mazo.length} en mazo · ${apartadas.length} apartadas · Ronda ${ronda}`;
+
+    avisoVacio.style.display = "none";
+    zonaActiva.style.display = "block";
+
+    if (mazo.length > 0) {
+      const actual = mazo[0];
+      cardLabel.textContent = viendoRespuesta ? "Respuesta" : "Pregunta / Concepto";
+      cardTexto.textContent = viendoRespuesta ? actual.respuesta : actual.pregunta;
+      btnRespuesta.textContent = viendoRespuesta ? "Ocultar respuesta" : "Ver respuesta";
+    } else {
+      cardTexto.textContent = "";
+    }
+  }
+
+  btnAbrir.addEventListener("click", () => {
+    sincronizarDesdeNota();
+    modal.style.display = "flex";
+  });
+
+  btnCerrar.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  btnRespuesta.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (mazo.length === 0) return;
+    viendoRespuesta = !viendoRespuesta;
+    render();
+  });
+
+  cardTexto.addEventListener("click", () => {
+    if (mazo.length === 0) return;
+    const actual = mazo.shift();
+    apartadas.push(actual);
+    viendoRespuesta = false;
+    reutilizarApartadasSiTerminoRonda();
+    render();
+  });
+
+  btnBarajear.addEventListener("click", () => {
+    if (mazo.length < 2) return;
+    mazo = barajearArray(mazo);
+    viendoRespuesta = false;
+    render();
+  });
+
+  btnFalle.addEventListener("click", () => {
+    if (mazo.length <= 1) {
+      viendoRespuesta = false;
+      render();
+      return;
+    }
+    const actual = mazo.shift();
+    mazo = insertarAleatoriaNoPrimera(mazo, actual);
+    viendoRespuesta = false;
+    render();
+  });
+
+  btnBorrar.addEventListener("click", () => {
+    if (mazo.length > 0) {
+      mazo.shift();
+    } else if (apartadas.length > 0) {
+      apartadas.pop();
+    }
+    viendoRespuesta = false;
+    reutilizarApartadasSiTerminoRonda();
+    render();
+  });
+
+  btnReiniciar.addEventListener("click", () => {
+    const todas = [...mazo, ...apartadas];
+    mazo = barajearArray(todas);
+    apartadas = [];
+    ronda += 1;
+    viendoRespuesta = false;
+    render();
+  });
+
+  notaEl.addEventListener("input", sincronizarDesdeNota);
+  notaEl.addEventListener("keyup", sincronizarDesdeNota);
+  setInterval(() => {
+    ubicarBotonEnCabecera();
+    sincronizarDesdeNota();
+  }, 500);
+
+  ubicarBotonEnCabecera();
+  sincronizarDesdeNota();
+})();
+</script>
+
             </div>
         </div>
     </section>
@@ -240,6 +866,372 @@
                 <div id="lista-eventos-cal" style="margin-top: 12px;"></div>
             </div>
         </div>
+      <!-- Botón "Revisar" en azul (se reubica en la parte superior del calendario) -->
+<div id="sb-domino-btn-wrap" style="display:flex;justify-content:flex-end;margin:0 0 10px 0;">
+  <button id="sb-btn-abrir-domino" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#ffffff;font-weight:600;cursor:pointer;">
+    Revisar
+  </button>
+</div>
+
+<!-- Ventana modal con fondo negro sólido -->
+<div id="sb-domino-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:#000000;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:460px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:16px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <strong>Efecto Dominó · Calendario</strong>
+      <button id="sb-btn-cerrar-domino" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">Cerrar</button>
+    </div>
+
+    <div id="sb-domino-hoy" style="font-size:12px;color:#94a3b8;margin-bottom:4px;"></div>
+    <div id="sb-domino-dias-sel" style="font-size:12px;color:#93c5fd;margin-bottom:12px;"></div>
+
+    <!-- Alertas clave -->
+    <div style="margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#f8fafc;">Alertas importantes</div>
+      <div id="sb-domino-alertas" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Eventos activos con selector de dificultad -->
+    <div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#f8fafc;">Eventos activos (ajusta dificultad)</div>
+      <div id="sb-domino-lista" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const META_KEY = "studybox_domino_meta_v5";
+  const modal = document.getElementById("sb-domino-modal");
+  const btnWrap = document.getElementById("sb-domino-btn-wrap");
+  const btnAbrir = document.getElementById("sb-btn-abrir-domino");
+  const btnCerrar = document.getElementById("sb-btn-cerrar-domino");
+  const hoyLabel = document.getElementById("sb-domino-hoy");
+  const diasSelLabel = document.getElementById("sb-domino-dias-sel");
+  const alertasBox = document.getElementById("sb-domino-alertas");
+  const listaBox = document.getElementById("sb-domino-lista");
+
+  if (!modal || !btnAbrir) return;
+
+  function ubicarArribaDelCalendario() {
+    if (!btnWrap) return;
+    const crearTitulo = Array.from(document.querySelectorAll("h1,h2,h3,h4,div")).find(el => {
+      if (el.contains(btnWrap) || modal.contains(el)) return false;
+      const t = (el.textContent || "").trim();
+      return t.includes("Crear Evento con Temporizador");
+    });
+
+    if (crearTitulo && crearTitulo.parentElement) {
+      const box = crearTitulo.parentElement;
+      if (box.firstElementChild !== btnWrap) {
+        box.insertBefore(btnWrap, box.firstElementChild);
+      }
+    }
+  }
+
+  function cargarMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function guardarMeta(meta) {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch {}
+  }
+
+  function detectarDificultadAuto(nombre) {
+    const txt = String(nombre || "").toLowerCase();
+    if (/\b(examen|exámenes|prueba|parcial|quiz|evaluaci[oó]n|proyecto|maqueta|prototipo)\b/.test(txt)) {
+      return "alta";
+    }
+    if (/\b(tarea|gu[ií]a|ejercicios|pr[aá]ctica|entrega|actividad|exposici[oó]n|ensayo)\b/.test(txt)) {
+      return "media";
+    }
+    return "baja";
+  }
+
+  // Margen mínimo recomendado según dificultad
+  function margenMinimoPorDificultad(dif) {
+    if (dif === "alta") return 4;
+    if (dif === "media") return 2;
+    return 1;
+  }
+
+  function parsearFechaLocal(isoStr) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+    const [y, m, d] = isoStr.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function fechaHoyLocal() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function formatISO(d) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function diffDias(futuro, base) {
+    return Math.round((futuro.getTime() - base.getTime()) / 86400000);
+  }
+
+  function esVisible(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    let cur = el.parentElement;
+    while (cur && cur !== document.body) {
+      const cs = window.getComputedStyle(cur);
+      if (cs.display === "none" || cs.visibility === "hidden") return false;
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function obtenerDiasMarcados() {
+    const marcadas = [];
+    const celdas = Array.from(document.querySelectorAll("button, div, td, span")).filter(el => {
+      if (modal.contains(el) || btnWrap.contains(el)) return false;
+      if (!esVisible(el)) return false;
+      const txt = (el.textContent || "").trim();
+      if (!/^\d{1,2}$/.test(txt)) return false;
+      const num = Number(txt);
+      if (num < 1 || num > 31) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width >= 20 && rect.width <= 95 && rect.height >= 20 && rect.height <= 95;
+    });
+
+    for (const c of celdas) {
+      const cs = window.getComputedStyle(c);
+      const bg = cs.backgroundColor || "";
+      const border = cs.borderColor || "";
+      const esBlanco =
+        bg === "rgba(0, 0, 0, 0)" ||
+        bg === "transparent" ||
+        bg === "rgb(255, 255, 255)" ||
+        bg === "#ffffff";
+      const tieneBordeMarcado =
+        border &&
+        border !== "rgb(229, 231, 235)" &&
+        border !== "rgb(209, 213, 219)" &&
+        border !== "rgba(0, 0, 0, 0)";
+
+      if (!esBlanco || tieneBordeMarcado) {
+        const dia = c.textContent.trim().padStart(2, "0");
+        if (!marcadas.includes(dia)) marcadas.push(dia);
+      }
+    }
+    return marcadas;
+  }
+
+  function obtenerEventosActivos() {
+    const encontrados = [];
+    const vistos = new Set();
+
+    const nodos = Array.from(document.querySelectorAll("div, li, p"));
+    for (const el of nodos) {
+      if (modal.contains(el) || btnWrap.contains(el)) continue;
+      if (!esVisible(el)) continue;
+
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      const match = txt.match(/^(.+?)\s*\((\d{4}-\d{2}-\d{2})\)/);
+      if (!match) continue;
+
+      if (txt.length > 240) continue;
+      const tieneHijaConEvento = Array.from(el.children).some(ch => /\(\d{4}-\d{2}-\d{2}\)/.test(ch.textContent || ""));
+      if (tieneHijaConEvento) continue;
+
+      const nombre = match[1].replace(/^[+\-•*]\s*/, "").trim();
+      const fecha = match[2];
+      const key = `${nombre.toLowerCase()}__${fecha}`;
+
+      if (nombre && !vistos.has(key)) {
+        vistos.add(key);
+        encontrados.push({ id: key, nombre, fecha });
+      }
+    }
+
+    return encontrados;
+  }
+
+  function agregarAlertaUnica(setTextos, arr, nivel, texto) {
+    if (setTextos.has(texto)) return;
+    setTextos.add(texto);
+    arr.push({ nivel, texto });
+  }
+
+  function render() {
+    const hoy = fechaHoyLocal();
+    hoyLabel.textContent = `Fecha actual: ${formatISO(hoy)}`;
+
+    const diasMarcados = obtenerDiasMarcados();
+    diasSelLabel.textContent = diasMarcados.length > 0
+      ? `Días marcados en el calendario: ${diasMarcados.join(", ")}`
+      : "Días marcados en el calendario: ninguno";
+
+    const meta = cargarMeta();
+    const eventosActivos = obtenerEventosActivos();
+
+    const idsActivos = new Set(eventosActivos.map(e => e.id));
+    let metaLimpia = false;
+    for (const k of Object.keys(meta)) {
+      if (!idsActivos.has(k)) {
+        delete meta[k];
+        metaLimpia = true;
+      }
+    }
+    if (metaLimpia) guardarMeta(meta);
+
+    // Solo tomamos en cuenta el día de hoy y los días que quedan (diasRestantes >= 0)
+    const eventos = eventosActivos
+      .map(ev => {
+        const dif = meta[ev.id]?.dificultad || detectarDificultadAuto(ev.nombre);
+        const fechaObj = parsearFechaLocal(ev.fecha);
+        const diasRestantes = fechaObj ? diffDias(fechaObj, hoy) : null;
+        const margenMin = margenMinimoPorDificultad(dif);
+        const hacerHoy = diasRestantes !== null && diasRestantes >= 0 && diasRestantes < margenMin;
+        return { ...ev, dificultad: dif, fechaObj, diasRestantes, margenMin, hacerHoy };
+      })
+      .filter(ev => ev.diasRestantes === null || ev.diasRestantes >= 0);
+
+    const alertas = [];
+    const textosAlertas = new Set();
+
+    // 1. Si quedan menos días que el margen de su dificultad, sugerir hacerlo hoy
+    for (const ev of eventos) {
+      if (ev.diasRestantes === null) continue;
+      if (ev.hacerHoy) {
+        const detalleDias = ev.diasRestantes === 0
+          ? "es hoy"
+          : `quedan ${ev.diasRestantes} día(s)`;
+        agregarAlertaUnica(
+          textosAlertas,
+          alertas,
+          "alta",
+          `Hazla hoy: "${ev.nombre}" (${ev.fecha}) tiene dificultad ${ev.dificultad} y ${detalleDias}.`
+        );
+      }
+    }
+
+    // 2. Choques o cercanía entre eventos de hoy en adelante
+    const futuros = eventos.filter(e => e.fechaObj).sort((a, b) => a.fechaObj - b.fechaObj);
+    for (let i = 0; i < futuros.length; i++) {
+      for (let j = i + 1; j < futuros.length; j++) {
+        const a = futuros[i];
+        const b = futuros[j];
+        if (a.id === b.id) continue;
+
+        const dist = Math.abs(diffDias(b.fechaObj, a.fechaObj));
+        if (dist === 0) {
+          agregarAlertaUnica(
+            textosAlertas,
+            alertas,
+            "alta",
+            `Mismo día (${a.fecha}): "${a.nombre}" y "${b.nombre}" coinciden; avanza hoy lo que puedas.`
+          );
+        } else if (dist <= 2 && (a.dificultad === "alta" || b.dificultad === "alta")) {
+          agregarAlertaUnica(
+            textosAlertas,
+            alertas,
+            "media",
+            `Cercanía (${a.fecha} y ${b.fecha}): "${a.nombre}" está a ${dist} día(s) de "${b.nombre}".`
+          );
+        }
+      }
+    }
+
+    alertasBox.innerHTML = "";
+    if (eventos.length === 0) {
+      const info = document.createElement("div");
+      info.style.cssText = "padding:10px;border-radius:8px;background:#1e293b;color:#cbd5e1;font-size:12px;";
+      info.textContent = "No hay eventos pendientes desde hoy en el calendario.";
+      alertasBox.appendChild(info);
+    } else if (alertas.length === 0) {
+      const ok = document.createElement("div");
+      ok.style.cssText = "padding:10px;border-radius:8px;background:#14532d;color:#dcfce7;font-size:12px;";
+      ok.textContent = "Todo en orden de hoy en adelante: sin choques ni urgencias.";
+      alertasBox.appendChild(ok);
+    } else {
+      alertas.forEach(al => {
+        const card = document.createElement("div");
+        card.style.cssText = al.nivel === "alta"
+          ? "padding:10px;border-radius:8px;background:#7f1d1d;color:#fee2e2;font-size:12px;line-height:1.4;"
+          : "padding:10px;border-radius:8px;background:#78350f;color:#fef3c7;font-size:12px;line-height:1.4;";
+        card.textContent = al.texto;
+        alertasBox.appendChild(card);
+      });
+    }
+
+    listaBox.innerHTML = "";
+    if (eventos.length === 0) {
+      const vacio = document.createElement("div");
+      vacio.style.cssText = "padding:10px;border-radius:8px;background:#1e293b;color:#94a3b8;font-size:12px;";
+      vacio.textContent = "Agrega un evento de hoy en adelante para revisarlo aquí.";
+      listaBox.appendChild(vacio);
+      return;
+    }
+
+    eventos.forEach(ev => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:8px;background:#1e293b;border:1px solid #334155;";
+
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:12px;line-height:1.4;flex:1;";
+      let estado = "Sin fecha";
+      if (ev.diasRestantes === 0) {
+        estado = "Es hoy · Hazla hoy";
+      } else if (ev.diasRestantes > 0) {
+        estado = ev.hacerHoy
+          ? `Quedan ${ev.diasRestantes}d · Hazla hoy`
+          : `Quedan ${ev.diasRestantes}d · A tiempo`;
+      }
+      info.innerHTML = `<strong>${ev.nombre}</strong> <span style="color:#94a3b8;">(${ev.fecha})</span><br><span style="color:#cbd5e1;">${estado}</span>`;
+
+      const sel = document.createElement("select");
+      sel.style.cssText = "padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;";
+      ["baja", "media", "alta"].forEach(nivel => {
+        const opt = document.createElement("option");
+        opt.value = nivel;
+        opt.textContent = nivel.charAt(0).toUpperCase() + nivel.slice(1);
+        if (ev.dificultad === nivel) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener("change", () => {
+        const actualMeta = cargarMeta();
+        actualMeta[ev.id] = { dificultad: sel.value };
+        guardarMeta(actualMeta);
+        render();
+      });
+
+      row.appendChild(info);
+      row.appendChild(sel);
+      listaBox.appendChild(row);
+    });
+  }
+
+  btnAbrir.addEventListener("click", () => {
+    render();
+    modal.style.display = "flex";
+  });
+
+  btnCerrar.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  setInterval(ubicarArribaDelCalendario, 500);
+  ubicarArribaDelCalendario();
+})();
+</script>
+
     </section>
 
     <!-- CALCULADORA -->
@@ -335,6 +1327,166 @@
                 <button onclick="reiniciarTemporizador()" style="padding: 10px 20px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; color: white; background: #ef4444;" data-i18n="reiniciar">Reiniciar</button>
             </div>
         </div>
+      <!-- Botón superior (puedes mover este bloque a la parte superior de tu vista si lo prefieres) -->
+<div id="sb-estimador-btn-wrap" style="display:flex;justify-content:flex-end;margin:8px 0;">
+  <button id="sb-btn-abrir-estimador" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#0f766e;color:#ffffff;font-weight:600;cursor:pointer;">
+    ¿Cuánto tardarías en hacer tu tarea?
+  </button>
+</div>
+
+<!-- Ventana del cronómetro de estimación -->
+<div id="sb-estimador-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:#000000;padding:16px;overflow-y:auto;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:440px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <strong>Estimación vs. Tiempo Real</strong>
+      <button id="sb-btn-cerrar-estimador" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">Cerrar</button>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label for="sb-input-estimado" style="display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px;">
+        ¿Cuánto tiempo esperas tardar en hacer tu tarea?
+      </label>
+      <div style="display:flex;gap:8px;">
+        <input id="sb-input-estimado" type="number" min="0.1" step="any" placeholder="Ej. 30" style="flex:1;padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;" />
+        <select id="sb-unidad-estimado" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;">
+          <option value="min">Minutos</option>
+          <option value="hr">Horas</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="sb-crono-display" style="text-align:center;font-size:34px;font-weight:700;padding:16px;border-radius:12px;background:#1e293b;border:1px solid #475569;margin-bottom:12px;font-variant-numeric:tabular-nums;">
+      00:00
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button id="sb-btn-iniciar-crono" type="button">Iniciar</button>
+      <button id="sb-btn-pausar-crono" type="button">Pausar</button>
+      <button id="sb-btn-detener-crono" type="button">Terminar y evaluar</button>
+      <button id="sb-btn-reset-crono" type="button">Reiniciar</button>
+    </div>
+
+    <div id="sb-resultado-estimador" style="padding:12px;border-radius:10px;background:#1e293b;color:#e2e8f0;font-size:14px;line-height:1.45;min-height:48px;">
+      Define tu tiempo estimado y pulsa <strong>Iniciar</strong>. Si te pasas del tiempo, el cronómetro seguirá contando en negativo.
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById("sb-estimador-modal");
+  const btnAbrir = document.getElementById("sb-btn-abrir-estimador");
+  const btnCerrar = document.getElementById("sb-btn-cerrar-estimador");
+  const inputEst = document.getElementById("sb-input-estimado");
+  const selectUnidad = document.getElementById("sb-unidad-estimado");
+  const display = document.getElementById("sb-crono-display");
+  const resultado = document.getElementById("sb-resultado-estimador");
+
+  const btnIniciar = document.getElementById("sb-btn-iniciar-crono");
+  const btnPausar = document.getElementById("sb-btn-pausar-crono");
+  const btnTerminar = document.getElementById("sb-btn-detener-crono");
+  const btnReset = document.getElementById("sb-btn-reset-crono");
+
+  if (!modal || !btnAbrir) return;
+
+  let estimadoSeg = 0;
+  let transcurridoSeg = 0;
+  let timerId = null;
+
+  function obtenerEstimadoSegundos() {
+    const val = parseFloat(inputEst.value);
+    if (!val || val <= 0) return 0;
+    return selectUnidad.value === "hr" ? Math.round(val * 3600) : Math.round(val * 60);
+  }
+
+  function formatearTiempo(segSigned) {
+    const signo = segSigned < 0 ? "-" : "";
+    const abs = Math.abs(Math.round(segSigned));
+    const hrs = Math.floor(abs / 3600);
+    const mins = Math.floor((abs % 3600) / 60);
+    const secs = abs % 60;
+    if (hrs > 0) {
+      return `${signo}${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${signo}${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function actualizarReloj() {
+    const restante = estimadoSeg > 0 ? (estimadoSeg - transcurridoSeg) : -transcurridoSeg;
+    display.textContent = formatearTiempo(restante);
+    display.style.color = restante < 0 ? "#f87171" : "#f8fafc";
+  }
+
+  function obtenerMensaje(estimado, real) {
+    if (estimado <= 0) {
+      return `Terminaste en ${formatearTiempo(real)}. Agrega un tiempo estimado para calcular tu precisión.`;
+    }
+    const ratio = real / estimado;
+
+    if (ratio <= 0.25) {
+      return "¡Te sobraste el tiempo! Terminaste con un margen enorme respecto a lo que estimaste.";
+    }
+    if (ratio < 0.75) {
+      return "¡Muy rápido! Sacaste la tarea mucho antes de lo que habías calculado.";
+    }
+    if (ratio <= 1.0) {
+      return "¡Exacto o un poquito menos! Clavaste tu estimación o terminaste apenas antes.";
+    }
+    if (ratio <= 1.3) {
+      return "Superaste un poquito el tiempo estimado. Casi lo clavas, solo un pequeño extra.";
+    }
+    return "Te pasaste mucho del tiempo estimado. Entraste en tiempo extra; convendrá dar más margen la próxima.";
+  }
+
+  btnAbrir.addEventListener("click", () => {
+    modal.style.display = "flex";
+    actualizarReloj();
+  });
+
+  btnCerrar.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  btnIniciar.addEventListener("click", () => {
+    if (timerId) return;
+    if (transcurridoSeg === 0) {
+      estimadoSeg = obtenerEstimadoSegundos();
+    }
+    timerId = setInterval(() => {
+      transcurridoSeg += 1;
+      actualizarReloj();
+    }, 1000);
+  });
+
+  btnPausar.addEventListener("click", () => {
+    clearInterval(timerId);
+    timerId = null;
+  });
+
+  btnTerminar.addEventListener("click", () => {
+    clearInterval(timerId);
+    timerId = null;
+    resultado.textContent = obtenerMensaje(estimadoSeg, transcurridoSeg);
+  });
+
+  btnReset.addEventListener("click", () => {
+    clearInterval(timerId);
+    timerId = null;
+    transcurridoSeg = 0;
+    estimadoSeg = obtenerEstimadoSegundos();
+    resultado.textContent = "Cronómetro reiniciado. Listo para una nueva estimación.";
+    actualizarReloj();
+  });
+
+  inputEst.addEventListener("input", () => {
+    if (!timerId && transcurridoSeg === 0) {
+      estimadoSeg = obtenerEstimadoSegundos();
+      actualizarReloj();
+    }
+  });
+})();
+</script>
+
     </section>
 
 <!-- TIENDA -->
@@ -363,8 +1515,9 @@
             <input type="text" id="input-desc-perfil" oninput="autoGuardarPerfil()" placeholder="Tu descripción o grupo..." style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; text-align: center; background: var(--card-bg); color: var(--text-color);">
 
             <div style="background: rgba(148,163,184,0.08); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; margin-top: 15px;">
-                <div style="font-size: 40px; margin-bottom: 5px;" id="perro-avatar-emoji">🐶</div>
-                <h4 style="margin: 0 0 5px 0; font-size: 14px;" data-i18n="mascota_titulo">Firulais (Mascota Virtual)</h4>
+                <div style="font-size: 40px; margin-bottom: 5px;" id="perro-avatar"><video id="video-mascota" src="./Feliz.mp4" autoplay loop muted playsinline width="140" style="border-radius: 14px; display: block; margin: 0 auto;"></video>
+                <h4 style="margin: 0 0 5px 0; font-size: 14px;"><span id="nombre-mascota-texto">Firulais</span> <span data-i18n="mascota_titulo_sufijo">(Mascota Virtual)</span></h4>
+          <button type="button" onclick="editarNombreMascota()" style="background: transparent; color: var(--subtext-color); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-bottom: 8px;">✏️ Editar Nombre</button>
                 <p id="perro-estado-texto" style="font-size: 11px; color: var(--subtext-color); margin-bottom: 10px;">Hambre: 75%</p>
                 <div style="background: rgba(148,163,184,0.3); border-radius: 8px; height: 10px; overflow: hidden; margin-bottom: 12px;">
                     <div id="barra-hambre-perro" style="background: #f59e0b; width: 75%; height: 100%;"></div>
@@ -402,7 +1555,7 @@
 
             <!-- CRÉDITOS OFICIALES EN MAYÚSCULAS -->
             <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid #818cf8; border-radius: 14px; padding: 16px; margin-top: 15px;">
-                <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #4f46e5;" data-i18n="acerca_titulo">ℹ️ Acerca de StudyBox — Versión 2.0</h4>
+                <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #4f46e5;" data-i18n="acerca_titulo">ℹ️ Acerca de StudyBox — Versión 3.0</h4>
                 <p style="font-size: 11px; color: var(--subtext-color); margin: 0 0 10px 0;" data-i18n="acerca_sub">Portal Estudiantil de Productividad desarrollado en CBTis 105.</p>
                 <div style="font-size: 11px; line-height: 1.6;">
                     <div><strong>👨‍💻 Capitán y Programación:</strong> EMILIANO NUÑEZ HERNÁNDEZ</div>
@@ -469,7 +1622,7 @@
                 activar: "Activar",
                 desactivar: "Desactivar",
                 biblioteca_fondos: "🎨 Biblioteca de Fondos",
-                acerca_titulo: "ℹ️ Acerca de StudyBox — Versión 2.0",
+                acerca_titulo: "ℹ️ Acerca de StudyBox — Versión 3.0",
                 acerca_sub: "Portal Estudiantil de Productividad desarrollado en CBTis 105.",
                 nav_inicio: "inicio",
                 nav_funciones: "funciones",
@@ -522,7 +1675,7 @@
                 activar: "Activate",
                 desactivar: "Deactivate",
                 biblioteca_fondos: "🎨 Background Library",
-                acerca_titulo: "ℹ️ About StudyBox — Version 2.0",
+                acerca_titulo: "ℹ️ About StudyBox — Version 3.0",
                 acerca_sub: "Student Productivity Portal developed at CBTis 105.",
                 nav_inicio: "home",
                 nav_funciones: "features",
@@ -595,42 +1748,105 @@
             actualizarUIRecompensas(); alert('🛒 ¡Compra exitosa! Adquiriste 1 bolsa de croquetas.');
         }
 
+        function reproducirVideoMascota(ruta, debeRepetir, alTerminar) {
+          const vidEl = document.getElementById('video-mascota');
+          if (!vidEl) return;
+          vidEl.onended = null;
+          vidEl.loop = Boolean(debeRepetir);
+          const actual = vidEl.getAttribute('src') || '';
+          if (actual !== ruta) {
+            vidEl.src = ruta;
+            vidEl.load();
+          }
+          if (typeof alTerminar === 'function') {
+            vidEl.onended = () => {
+              vidEl.onended = null;
+              alTerminar();
+            };
+          }
+          vidEl.play().catch(() => {});
+        }
+        function actualizarNombreMascotaUI() {
+          if (typeof mascotaData === 'undefined' || !mascotaData) return;
+          if (!mascotaData.nombre) mascotaData.nombre = 'Firulais';
+          const el = document.getElementById('nombre-mascota-texto');
+          if (el) el.textContent = mascotaData.nombre;
+        }
+        function editarNombreMascota() {
+          if (typeof mascotaData === 'undefined' || !mascotaData) return;
+          const actual = mascotaData.nombre || 'Firulais';
+          const nuevo = prompt('Escribe el nuevo nombre para tu mascota:', actual);
+          if (nuevo === null) return;
+          const limpio = nuevo.trim();
+          if (!limpio) return alert('El nombre no puede estar vacío.');
+          mascotaData.nombre = limpio.slice(0, 25);
+          localStorage.setItem('sb_mascota', JSON.stringify(mascotaData));
+          actualizarNombreMascotaUI();
+        }
         function verificarEstadoMascota() {
-            const hoyStr = new Date().toDateString();
-            if (mascotaData.ultimoRegistro !== hoyStr) {
-                const diff = Math.floor((new Date(hoyStr) - new Date(mascotaData.ultimoRegistro)) / (1000 * 60 * 60 * 24));
-                if (mascotaData.ausenteHasta && new Date() >= new Date(mascotaData.ausenteHasta)) {
-                    mascotaData.ausenteHasta = null; mascotaData.hambre = 50;
-                } else if (!mascotaData.ausenteHasta) {
-                    mascotaData.hambre -= (25 * diff);
-                    if (mascotaData.hambre <= 0) {
-                        mascotaData.hambre = 0;
-                        const regreso = new Date(); regreso.setDate(regreso.getDate() + 3);
-                        mascotaData.ausenteHasta = regreso.toDateString();
-                    }
-                }
-                mascotaData.ultimoRegistro = hoyStr;
-                localStorage.setItem('sb_mascota', JSON.stringify(mascotaData));
+          const hoyStr = new Date().toDateString();
+          let acabaDeIrse = false;
+          if (mascotaData.ultimoRegistro !== hoyStr) {
+            const diff = Math.floor((new Date(hoyStr) - new Date(mascotaData.ultimoRegistro)) / (1000 * 60 * 60 * 24));
+            if (mascotaData.ausenteHasta && new Date() >= new Date(mascotaData.ausenteHasta)) {
+              mascotaData.ausenteHasta = null;
+              mascotaData.hambre = 50;
+            } else if (!mascotaData.ausenteHasta) {
+              mascotaData.hambre -= (25 * diff);
+              if (mascotaData.hambre <= 0) {
+                mascotaData.hambre = 0;
+                const regreso = new Date();
+                regreso.setDate(regreso.getDate() + 3);
+                mascotaData.ausenteHasta = regreso.toDateString();
+                acabaDeIrse = true;
+              }
             }
-            const emojiEl = document.getElementById('perro-avatar-emoji');
-            const textoEl = document.getElementById('perro-estado-texto');
-            const barraEl = document.getElementById('barra-hambre-perro');
-            if (mascotaData.ausenteHasta) {
-                emojiEl.textContent = '🧳'; textoEl.textContent = 'Firulais se fue de viaje por hambre (regresa en 3 días).'; barraEl.style.width = '0%';
-            } else {
-                emojiEl.textContent = '🐶'; textoEl.textContent = `Hambre: ${mascotaData.hambre}%`; barraEl.style.width = mascotaData.hambre + '%';
+            mascotaData.ultimoRegistro = hoyStr;
+            localStorage.setItem('sb_mascota', JSON.stringify(mascotaData));
+          }
+          actualizarNombreMascotaUI();
+          const textoEl = document.getElementById('perro-estado-texto');
+          const barraEl = document.getElementById('barra-hambre-perro');
+          const vidEl = document.getElementById('video-mascota');
+          if (mascotaData.ausenteHasta) {
+            if (textoEl) textoEl.textContent = 'Firulais se fue de viaje por 3 días';
+            if (barraEl) barraEl.style.width = '0%';
+            if (acabaDeIrse && vidEl) {
+              reproducirVideoMascota('./Se_va.mp4', false, () => {
+                vidEl.pause();
+              });
+            } else if (vidEl) {
+              vidEl.loop = false;
+              if (!(vidEl.getAttribute('src') || '').endsWith('Se_va.mp4')) {
+                vidEl.src = './Se_va.mp4';
+                vidEl.load();
+              }
+              vidEl.pause();
             }
+          } else {
+            const nuevoVideo = mascotaData.hambre < 30 ? './triste.mp4' : './Feliz.mp4';
+            if (textoEl) textoEl.textContent = 'Hambre: ' + mascotaData.hambre + '%';
+            if (barraEl) barraEl.style.width = mascotaData.hambre + '%';
+            reproducirVideoMascota(nuevoVideo, true, null);
+          }
         }
-
         function alimentarPerro() {
-            if (mascotaData.ausenteHasta) return alert('Firulais no está aquí, se fue de viaje.');
-            if (userCroquetas <= 0) return alert('No tienes bolsas de croquetas. Ve a la Tienda.');
-            if (mascotaData.hambre >= 100) return alert('¡Firulais ya está completamente lleno!');
-            userCroquetas--; mascotaData.hambre = Math.min(100, mascotaData.hambre + 25);
-            localStorage.setItem('sb_croquetas', userCroquetas); localStorage.setItem('sb_mascota', JSON.stringify(mascotaData));
-            actualizarUIRecompensas(); alert('🍖 ¡Has alimentado a Firulais!');
+          if (mascotaData.ausenteHasta) return alert('Firulais no está aquí, se fue de viaje.');
+          if (userCroquetas <= 0) return alert('No tienes bolsas de croquetas. Ve a la Tienda.');
+          if (mascotaData.hambre >= 100) return alert('¡Firulais ya está completamente lleno!');
+          userCroquetas--;
+          mascotaData.hambre = Math.min(100, mascotaData.hambre + 25);
+          localStorage.setItem('sb_croquetas', userCroquetas);
+          localStorage.setItem('sb_mascota', JSON.stringify(mascotaData));
+          actualizarUIRecompensas();
+          const vidEl = document.getElementById('video-mascota');
+          if (vidEl) {
+            reproducirVideoMascota('./Comiendo.mp4', false, () => {
+              verificarEstadoMascota();
+            });
+          }
+          alert('🍖 ¡Has alimentado a Firulais!');
         }
-
         // --- AGENDA CON BARRA DE PROGRESO Y SUBIDA DE IMAGEN ---
         let tareas = JSON.parse(localStorage.getItem('sb_tareas')) || [];
         document.getElementById('btn-guardar-tarea').onclick = function() {
@@ -1009,3 +2225,7 @@
     </script>
 </body>
 </html>
+
+
+
+
