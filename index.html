@@ -2745,7 +2745,7 @@
     window.sbSesion = function () {
       var s = window.sbLeer(DB.SESION, null);
       if (!s) {
-        s = { tipo: "cuenta", usuario: window.sbTexto(localStorage.getItem("sb_nom"), 35) || "Emiliano" };
+        s = { tipo: "cuenta", usuario: window.sbTexto(localStorage.getItem("sb_nom"), 35) || "usuario" };
         window.sbGuardar(DB.SESION, s);
       }
       return s;
@@ -3647,14 +3647,31 @@
     function conectarTodo() {
       document.getElementById("sb-btn-ir-inicio")?.addEventListener("click", function () { window.sbMostrarSeccion("inicio"); });
       document.getElementById("sb-inp-buscar")?.addEventListener("input", function () { window.sbPintarAmigos(); });
-      document.getElementById("sb-btn-abrir-crear-grp")?.addEventListener("click", function () {
-        var nom = prompt("Nombre del nuevo grupo:");
-        if (!nom) return;
-        var grps = window.sbObtenerGrupos();
-        grps.push({ id: "g_" + Date.now(), nombre: limpiar(nom, 45), desc: "Grupo de estudio", miembros: [{ nombre: window.sbSesion().usuario || "Emiliano", rol: "admin" }] });
-        window.sbGuardar(DB.GRUPOS, grps);
-        window.sbPintarGrupos();
-      });
+      document.getElementById("sb-btn-abrir-crear-grupo")?.addEventListener("click", function () {
+  var raw = prompt("Nombre del nuevo grupo:");
+  if (!raw) return;
+  var nom = limpiar(raw, 45);
+  if (!nom) return;
+
+  var grps = typeof window.sbLeer === "function"
+    ? window.sbLeer(DB.GRUPOS, [])
+    : window.sbObtenerGrupos();
+  if (!Array.isArray(grps)) grps = [];
+
+  var ses = typeof window.sbSesion === "function" ? window.sbSesion() : null;
+  var yo = (ses && ses.usuario) ? ses.usuario : "Tú";
+
+  grps.push({
+    id: "g_" + Date.now(),
+    nombre: nom,
+    desc: "",
+    miembros: [{ nombre: yo, rol: "admin" }]
+  });
+
+  window.sbGuardar(DB.GRUPOS, grps);
+  window.sbPintarGrupos();
+});
+
 
       document.getElementById("sb-chat-cabecera")?.addEventListener("click", function () {
         var st = window.SB_STATE.chat;
@@ -3700,7 +3717,7 @@
         if (!txt) return;
         var chats = window.sbLeer(DB.CHATS, {});
         if (!Array.isArray(chats[st.canal])) chats[st.canal] = [];
-        chats[st.canal].push({ autor: window.sbSesion().usuario || "Emiliano", texto: txt, mia: true });
+        chats[st.canal].push({ autor: window.sbSesion().usuario || "Usuario", texto: txt, mia: true });
         window.sbGuardar(DB.CHATS, chats);
         inp.value = "";
         window.sbPintarMensajes();
@@ -3713,7 +3730,7 @@
         if (!st || !f) return;
         var chats = window.sbLeer(DB.CHATS, {});
         if (!Array.isArray(chats[st.canal])) chats[st.canal] = [];
-        chats[st.canal].push({ autor: window.sbSesion().usuario || "Emiliano", archivo: "📎 " + f.name, mia: true });
+        chats[st.canal].push({ autor: window.sbSesion().usuario || "Usuario", archivo: "📎 " + f.name, mia: true });
         window.sbGuardar(DB.CHATS, chats);
         ev.target.value = "";
         window.sbPintarMensajes();
