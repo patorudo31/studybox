@@ -254,6 +254,647 @@
       display: inline-flex;
       align-items: center;
     }
+
+/* === STUDYBOX v5: NOTAS PRO + CALCULADORA PRO (AZUL OSCURO) === */
+.sb-notas-pro-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+}
+.sb-np-btn {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.sb-np-btn:active { transform: scale(0.93); }
+.sb-np-select {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sb-notas-contador {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 6px;
+  padding: 4px 6px;
+}
+.sb-editor-dark {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+.sb-editor-dark .sb-notas-pro-bar { background: #1e293b; border-color: #334155; }
+.sb-editor-dark .sb-np-btn,
+.sb-editor-dark .sb-np-select {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+.sb-editor-dark .sb-notas-contador { color: #94a3b8; }
+.sb-nota-card-lock-wrap { position: relative; }
+.sb-nota-lock-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 5;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #3b82f6;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-nota-lock-badge.libre {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.sb-np-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.sb-np-card {
+  width: 100%;
+  max-width: 360px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+}
+.sb-np-version-item {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.sb-cp-shell {
+  background: #050505;
+  color: #f8fafc;
+  border: 1px solid #1e3a8a;
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.sb-cp-topbar {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #1e293b;
+}
+.sb-cp-navbtn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+.sb-cp-navbtn.activo {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.18);
+}
+.sb-cp-view { display: none; }
+.sb-cp-view.activo { display: block; }
+.sb-cp-hist-box {
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
+  min-height: 42px;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.sb-cp-expr {
+  text-align: right;
+  font-size: 22px;
+  color: #e2e8f0;
+  min-height: 28px;
+  word-break: break-all;
+}
+.sb-cp-res {
+  text-align: right;
+  font-size: 36px;
+  font-weight: 800;
+  color: #3b82f6;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  word-break: break-all;
+}
+.sb-cp-sci-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sb-cp-num-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.sb-cp-btn {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 11px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-cp-btn.sci { font-size: 13px; color: #cbd5e1; background: #090d16; }
+.sb-cp-btn.sci.activo { border-color: #3b82f6; color: #60a5fa; }
+.sb-cp-btn.op { color: #60a5fa; }
+.sb-cp-btn.eq { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+.sb-cp-btn:active { transform: scale(0.95); }
+.sb-cp-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sb-cp-tool {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 14px 8px;
+  text-align: center;
+  color: #f8fafc;
+  cursor: pointer;
+}
+.sb-cp-tool span { display: block; font-size: 24px; margin-bottom: 5px; }
+.sb-cp-tool small { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+.sb-cp-conv-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sb-cp-slot {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sb-cp-slot.activo { border-color: #3b82f6; }
+.sb-cp-select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.sb-cp-slot-val { text-align: right; }
+.sb-cp-slot-val strong { font-size: 24px; color: #60a5fa; display: block; }
+.sb-cp-slot-val small { font-size: 11px; color: #94a3b8; }
+.sb-cp-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.sb-cp-ac { grid-row: span 2; background: #172554; color: #93c5fd; border-color: #2563eb; }
+.sb-cp-imc-bar-wrap {
+  margin-top: 12px;
+  background: #1e293b;
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+.sb-cp-imc-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  transition: width 0.25s ease;
+}
+
+
+/* Ocultar calculadora heredada v4 dentro del contenedor donde ya montó Calculadora Pro */
+#sb-cp-root ~ .tarjeta-seccion,
+#sb-cp-root ~ .calc-container,
+#sb-cp-root ~ [class*="calculadora"]:not(.sb-cp-shell) {
+  display: none !important;
+}
+
+/* === STUDYBOX v5: TRADUCTOR PRO (AZUL OSCURO) === */
+.sb-tr-shell {
+  background: #050505;
+  color: #f8fafc;
+  border: 1px solid #1e3a8a;
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.sb-tr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.sb-tr-badge {
+  background: #172554;
+  color: #93c5fd;
+  border: 1px solid #2563eb;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sb-tr-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.sb-tr-tab {
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #1e293b;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-tr-tab.activo {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+.sb-tr-panel { display: none; }
+.sb-tr-panel.activo { display: block; }
+.sb-tr-box {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.sb-tr-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 76px;
+  background: transparent;
+  color: #f8fafc;
+  border: none;
+  outline: none;
+  resize: vertical;
+  font-size: 14px;
+  font-family: inherit;
+}
+.sb-tr-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.sb-tr-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-tr-btn.primary {
+  width: 100%;
+  background: #2563eb;
+  border-color: #3b82f6;
+  padding: 11px;
+  font-size: 13px;
+}
+.sb-tr-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.sb-tr-phrase {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.sb-tr-blocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .sb-tr-blocks { grid-template-columns: 1fr; }
+}
+.sb-tr-block {
+  background: #090d16;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.sb-tr-block small {
+  display: block;
+  font-size: 10px;
+  color: #60a5fa;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.sb-tr-list-item {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+/* === STUDYBOX v5: TRANSICIONES FLUIDAS (GPU / SIN FRENAR CARGA) === */
+:root {
+  --sb-ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --sb-ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sb-t-fast: 140ms;
+  --sb-t-view: 210ms;
+}
+
+/* 1) Vistas y paneles: entrada suave sin bloquear clics */
+.vista.sb-view-enter,
+.sb-cp-view.activo,
+.sb-tr-panel.activo {
+  animation: sbFadeSlide var(--sb-t-view) var(--sb-ease-snap) both;
+  will-change: transform, opacity;
+}
+
+@keyframes sbFadeSlide {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 2) Tarjetas, botones y barra inferior: movimiento fluido general */
+.tarjeta,
+.tarjeta-seccion,
+button,
+.sb-cp-btn,
+.sb-cp-tool,
+.sb-tr-btn,
+.sb-tr-tab,
+.sb-np-btn {
+  transition:
+    transform var(--sb-t-fast) var(--sb-ease-snap),
+    opacity var(--sb-t-fast) var(--sb-ease-snap),
+    background-color var(--sb-t-fast) ease,
+    border-color var(--sb-t-fast) ease;
+}
+
+.tarjeta:hover,
+.sb-cp-tool:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.tarjeta:active,
+button:active,
+.sb-cp-btn:active,
+.sb-tr-btn:active,
+.sb-np-btn:active {
+  transform: scale(0.96);
+}
+
+/* 3) Interruptor elástico (toggle / checkboxes / switches) */
+input[type="checkbox"],
+.sb-switch,
+.sb-toggle {
+  transition: transform 240ms var(--sb-ease-elastic);
+}
+input[type="checkbox"]:active,
+.sb-switch:active,
+.sb-toggle:active {
+  transform: scaleX(1.14) scaleY(0.9);
+}
+
+/* 4) Pestaña deslizante (indicador bajo tabs / barra) */
+.sb-tr-tabs,
+.sb-cp-topbar {
+  position: relative;
+}
+.sb-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: #3b82f6;
+  pointer-events: none;
+  transition: transform 220ms var(--sb-ease-snap), width 220ms var(--sb-ease-snap);
+  will-change: transform, width;
+}
+
+/* 5) Mantener para borrar (barra de llenado al sostener) */
+.sb-hold-delete {
+  position: relative;
+  overflow: hidden;
+}
+.sb-hold-delete::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 68, 68, 0.35);
+  transform: scaleX(var(--sb-hold, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* 6) Botón a progreso */
+.sb-btn-progress {
+  position: relative;
+  overflow: hidden;
+}
+.sb-btn-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateX(calc((var(--sb-prog, 0) - 1) * 100%));
+  transition: transform 180ms linear;
+  pointer-events: none;
+}
+
+/* 7) Menú desde el botón (origen exacto) */
+.sb-menu-origin {
+  transform-origin: var(--sb-ox, 50%) var(--sb-oy, 0%);
+  animation: sbMenuPop 170ms var(--sb-ease-snap) both;
+}
+@keyframes sbMenuPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 8) Esqueleto que revela (shimmer ligero) */
+.sb-skeleton {
+  background: linear-gradient(90deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+  background-size: 200% 100%;
+  animation: sbShimmer 1.1s linear infinite;
+}
+@keyframes sbShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* 9) Corazón líquido / favoritos */
+.sb-fav-pop {
+  animation: sbHeartLiquid 340ms var(--sb-ease-elastic);
+}
+@keyframes sbHeartLiquid {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+/* Respeto a movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* === STUDYBOX v5.1: 4 TRANSICIONES FALTANTES === */
+.sb-nav-pill {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
+}
+
+/* Despliegue de arriba a abajo en paneles de Calculadora Pro */
+#sb-cp-tool-panel.sb-panel-drop {
+  overflow: hidden;
+  animation: sbPanelSlideDown 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+@keyframes sbPanelSlideDown {
+  from { opacity: 0; transform: translate3d(0, -14px, 0); max-height: 0; }
+  to { opacity: 1; transform: translate3d(0, 0, 0); max-height: 900px; }
+}
+
+/* Esqueleto que revela lento al cambiar idioma */
+.sb-lang-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(110deg, #0f172a 20%, #1e3a8a 48%, #0f172a 76%);
+  background-size: 220% 100%;
+  transition: opacity 280ms ease;
+}
+.sb-lang-reveal-overlay.activo {
+  opacity: 0.92;
+  animation: sbLangSweep 950ms ease-in-out infinite;
+}
+@keyframes sbLangSweep {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Apertura de nota desde el origen del boton + Nueva Nota */
+.sb-nota-origin-open {
+  animation: sbNotaFromBtn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes sbNotaFromBtn {
+  from {
+    opacity: 0.15;
+    transform: translate3d(var(--sb-dx, 0px), var(--sb-dy, 0px), 0) scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-nav-pill,
+  #sb-cp-tool-panel.sb-panel-drop,
+  .sb-lang-reveal-overlay,
+  .sb-nota-origin-open {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* === STUDYBOX v5: BUZON FIJADO GLOBAL === */
+.sb-buzon-pinned {
+  order: -9999 !important;
+  position: relative;
+  border: 1px solid #3b82f6 !important;
+  background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
+  color: #f8fafc !important;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.sb-buzon-pin-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.28);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+.sb-buzon-lista-v5 {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
   </style>
 </head>
 <body class="bg-burbujas">
@@ -279,6 +920,10 @@
       <div class="tarjeta tarjeta-morada" onclick="abrirCalculadora()"><span class="icono-tarjeta">🧮</span><h3 data-i18n="menu_calc">CALCULADORA</h3></div>
       <div class="tarjeta tarjeta-naranja" onclick="abrirRuleta()"><span class="icono-tarjeta">🎡</span><h3 data-i18n="menu_ruleta">RULETA DE AZAR</h3></div>
       <div class="tarjeta tarjeta-roja" onclick="abrirTemporizador()"><span class="icono-tarjeta">⏳</span><h3 data-i18n="menu_timer">TEMPORIZADOR</h3></div>
+    <div class="tarjeta tarjeta-azul" onclick="abrirTraductor()">
+  <span class="icono-tarjeta">🌐</span>
+  <h3>TRADUCTOR</h3>
+</div>
     </main>
     <div class="seccion-bienvenida">
       <div class="logo-sb">SB</div>
@@ -967,6 +1612,17 @@
     </div>
   </section>
 
+  <!-- TRADUCTOR -->
+  <section id="vista-traductor" class="vista" style="display: none;">
+    <div class="tarjeta-seccion" style="text-align: left; padding: 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:16px;">🌐 Traductor</h3>
+        <button type="button" onclick="mostrarVista('vista-inicio')" style="background:rgba(148,163,184,0.2);color:var(--text-color);border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;">← Volver</button>
+      </div>
+      <div id="sb-traductor-host"></div>
+    </div>
+  </section>
+
   <!-- CALENDARIO -->
   <section id="vista-calendario" class="vista" style="display: none;">
     <div class="tarjeta-seccion" style="text-align: left; padding: 22px;">
@@ -1618,6 +2274,14 @@
         <select id="select-idioma" onchange="cambiarIdioma(this.value)" style="padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 12px; background: var(--card-bg); color: var(--text-color);">
           <option value="es">Español</option>
           <option value="en">English</option>
+          <option value="fr">🇫🇷 Français</option>
+<option value="pt">🇧🇷 Português</option>
+<option value="de">🇩🇪 Deutsch</option>
+<option value="it">🇮🇹 Italiano</option>
+<option value="ja">🇯🇵 日本語</option>
+<option value="ko">🇰🇷 한국어</option>
+<option value="zh">🇨🇳 中文</option>
+<option value="ar">🇸🇦 العربية</option>
         </select>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
@@ -1632,7 +2296,7 @@
         <div onclick="cambiarFondo('bg-corazones')" style="background:var(--card-bg); padding:10px; border-radius:8px; border:1px solid var(--border-color); text-align:center; cursor:pointer;"><span style="font-size:11px; font-weight:bold;">Corazones 💕</span></div>
       </div>
       <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid #818cf8; border-radius: 14px; padding: 16px; margin-top: 15px;">
-        <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #4f46e5;" data-i18n="acerca_titulo">ℹ️ Acerca de StudyBox — Versión 4.0</h4>
+        <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #4f46e5;" data-i18n="acerca_titulo">ℹ️ Acerca de StudyBox — 5.0</h4>
         <p style="font-size: 11px; color: var(--subtext-color); margin: 0 0 10px 0;" data-i18n="acerca_sub">Portal Estudiantil de Productividad desarrollado en CBTis 105.</p>
         <div style="font-size: 11px; line-height: 1.6;">
           <div><strong>👨‍💻 Capitán y Programación:</strong> EMILIANO NUÑEZ HERNÁNDEZ</div>
@@ -1700,7 +2364,7 @@
         activar: "Activar",
         desactivar: "Desactivar",
         biblioteca_fondos: "🎨 Biblioteca de Fondos",
-        acerca_titulo: "ℹ️ Acerca de StudyBox — Versión 4.0",
+        acerca_titulo: "ℹ️ Acerca de StudyBox — Versión 5.0",
         acerca_sub: "Portal Estudiantil de Productividad desarrollado en CBTis 105.",
         nav_inicio: "inicio",
         nav_funciones: "funciones",
@@ -1795,6 +2459,11 @@
     function abrirNotas() { mostrarVista('notas'); }
     function abrirCalendario() { mostrarVista('calendario'); renderizarCalendarioAvanzado(); renderizarEventosCalendario(); }
     function abrirCalculadora() { mostrarVista('calculadora'); }
+    function abrirTraductor() {
+  document.querySelectorAll(".vista").forEach((v) => { v.style.display = "none"; });
+  const sec = document.getElementById("vista-traductor");
+  if (sec) sec.style.display = "block";
+}
     function abrirRuleta() { mostrarVista('ruleta'); renderizarSelectorRuletas(); renderizarPaleta(); renderizarPiezasRuleta(); dibujarRuleta(); }
     function abrirTemporizador() { mostrarVista('temporizador'); }
 
@@ -3804,5 +4473,1593 @@
     setTimeout(iniciar, 250);
   })();
   </script>
+
+
+<script id="sb-notas-pro-v5">
+(function () {
+  "use strict";
+  if (window.__sbNotasProV5Loaded) return;
+  window.__sbNotasProV5Loaded = true;
+
+  const MAX_VERSIONES = 5;
+  const KEY_HIST = "sb_notas_historial_v5";
+  const KEY_PIN = "sb_notas_pins_v5";
+  const KEY_DARK = "sb_notas_dark_v5";
+  const desbloqueadasSesion = new Set();
+  let timerDecorar = null;
+  let pausarObs = false;
+
+  const leerJSON = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
+  const guardarJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const normalizarId = (t) => (t || "").replace(/🔒|🔓|PIN/gi, "").trim().toLowerCase();
+
+  const obtenerEditor = () => document.getElementById("nota-contenido");
+  const obtenerTitulo = () => document.getElementById("nota-input-titulo");
+  const obtenerIdActual = () => normalizarId(obtenerTitulo()?.value.trim()) || "nota_activa";
+
+  function pedirPin(msg) {
+    const p = prompt(msg);
+    if (p === null) return null;
+    const n = p.trim();
+    if (!/^\d{4}$/.test(n)) { alert("El PIN debe tener 4 números."); return null; }
+    return n;
+  }
+
+  function actualizarContador(editor, el) {
+    const txt = (editor.innerText || "").replace(/\u00a0/g, " ");
+    const letras = txt.replace(/\s+/g, "").length;
+    const palabras = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    el.innerHTML = `<span>Letras: <b>${letras}</b> | Palabras: <b>${palabras}</b></span><span>Autocorrector activo</span>`;
+  }
+
+  function guardarSnapshot(editor) {
+    const id = obtenerIdActual();
+    const html = editor.innerHTML;
+    if (!html || html === "<br>") return;
+    const todo = leerJSON(KEY_HIST, {});
+    const lista = Array.isArray(todo[id]) ? todo[id] : [];
+    if (lista[0]?.html === html) return;
+    lista.unshift({ fecha: new Date().toLocaleString("es-MX"), html });
+    todo[id] = lista.slice(0, MAX_VERSIONES);
+    guardarJSON(KEY_HIST, todo);
+  }
+
+  function abrirModalHistorial(editor) {
+    const lista = (leerJSON(KEY_HIST, {})[obtenerIdActual()]) || [];
+    const m = document.createElement("div");
+    m.className = "sb-np-modal";
+    m.innerHTML = `
+      <div class="sb-np-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>🕒 Historial (${lista.length}/${MAX_VERSIONES})</b>
+          <button type="button" class="sb-np-btn" id="sb-np-cerrar">Cerrar</button>
+        </div>
+        <div style="margin-top:8px;max-height:240px;overflow:auto;">
+          ${lista.length ? lista.map((v, i) => `
+            <div class="sb-np-version-item">
+              <span>${v.fecha}</span>
+              <button type="button" class="sb-np-btn" data-idx="${i}">Restaurar</button>
+            </div>`).join("") : `<p style="font-size:12px;color:#94a3b8;">Sin versiones guardadas.</p>`}
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    m.querySelector("#sb-np-cerrar").onclick = () => m.remove();
+    m.querySelectorAll("[data-idx]").forEach((btn) => {
+      btn.onclick = () => {
+        const v = lista[Number(btn.dataset.idx)];
+        if (v) { editor.innerHTML = v.html; editor.dispatchEvent(new Event("input", { bubbles: true })); }
+        m.remove();
+      };
+    });
+  }
+
+  function gestionarPin(idNota) {
+    const pins = leerJSON(KEY_PIN, {});
+    if (!pins[idNota]) {
+      const pin = pedirPin("Crea un PIN de 4 dígitos para esta nota:");
+      if (!pin) return;
+      pins[idNota] = btoa(pin);
+      guardarJSON(KEY_PIN, pins);
+      desbloqueadasSesion.delete(idNota);
+    } else {
+      const pin = pedirPin("Escribe tu PIN de 4 dígitos para quitar el candado:");
+      if (!pin) return;
+      if (pins[idNota] === btoa(pin)) {
+        delete pins[idNota];
+        guardarJSON(KEY_PIN, pins);
+        desbloqueadasSesion.add(idNota);
+      } else { alert("PIN incorrecto."); }
+    }
+    decorarListaNotas();
+  }
+
+  function decorarListaNotas() {
+    const lista = document.getElementById("lista-notas");
+    if (!lista) return;
+    const pins = leerJSON(KEY_PIN, {});
+    pausarObs = true;
+    Array.from(lista.children).forEach((card) => {
+      if (!(card instanceof HTMLElement)) return;
+      const clon = card.cloneNode(true);
+      clon.querySelectorAll(".sb-nota-lock-badge, button").forEach((n) => n.remove());
+      const idNota = normalizarId((clon.innerText || "").split("\n").map((s) => s.trim()).find(Boolean) || "");
+      if (!idNota) return;
+      card.classList.add("sb-nota-card-lock-wrap");
+      card.dataset.sbNotaId = idNota;
+      let badge = card.querySelector(":scope > .sb-nota-lock-badge");
+      if (!badge) {
+        badge = document.createElement("button");
+        badge.type = "button";
+        badge.className = "sb-nota-lock-badge";
+        card.appendChild(badge);
+      }
+      const prot = Boolean(pins[idNota]);
+      badge.textContent = prot ? "🔒 PIN" : "🔓";
+      badge.classList.toggle("libre", !prot);
+      badge.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); gestionarPin(idNota); };
+    });
+    pausarObs = false;
+  }
+
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest(".sb-nota-lock-badge")) return;
+    const card = ev.target.closest(".sb-nota-card-lock-wrap");
+    if (!card) return;
+    const idNota = card.dataset.sbNotaId || "";
+    const pins = leerJSON(KEY_PIN, {});
+    if (!pins[idNota] || desbloqueadasSesion.has(idNota)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const pin = pedirPin("Nota protegida 🔒. Ingresa tu PIN de 4 dígitos:");
+    if (!pin) return;
+    if (pins[idNota] === btoa(pin)) {
+      desbloqueadasSesion.add(idNota);
+      const target = card.querySelector("[onclick]") || card;
+      if (typeof target.onclick === "function") target.onclick.call(target, ev);
+      else target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    } else { alert("PIN incorrecto."); }
+  }, true);
+
+  function inyectarEditorPro() {
+    const editor = obtenerEditor();
+    if (!editor || editor.dataset.sbProInit === "1") return;
+    editor.dataset.sbProInit = "1";
+    pausarObs = true;
+    editor.setAttribute("spellcheck", "true");
+    editor.setAttribute("autocorrect", "on");
+    editor.setAttribute("autocapitalize", "sentences");
+
+    const bar = document.createElement("div");
+    bar.className = "sb-notas-pro-bar";
+    bar.innerHTML = `
+      <button type="button" class="sb-np-btn" id="sb-np-undo" title="Deshacer">↩️</button>
+      <button type="button" class="sb-np-btn" id="sb-np-redo" title="Rehacer">↪️</button>
+      <select class="sb-np-select" id="sb-np-size">
+        <option value="3">Normal</option>
+        <option value="5">Título</option>
+        <option value="2">Pequeño</option>
+      </select>
+      <button type="button" class="sb-np-btn" id="sb-np-card">::</button>
+      <button type="button" class="sb-np-btn" id="sb-np-snap">🕒</button>
+      <button type="button" class="sb-np-btn" id="sb-np-pin">🔒</button>
+      <button type="button" class="sb-np-btn" id="sb-np-dark">🌙</button>
+    `;
+    const contador = document.createElement("div");
+    contador.className = "sb-notas-contador";
+    editor.parentNode.insertBefore(bar, editor);
+    editor.parentNode.insertBefore(contador, editor.nextSibling);
+
+    const aplicarDark = (on) => {
+      editor.classList.toggle("sb-editor-dark", on);
+      editor.parentElement?.classList.toggle("sb-editor-dark", on);
+    };
+    aplicarDark(localStorage.getItem(KEY_DARK) === "1");
+
+    bar.querySelector("#sb-np-undo").onclick = () => { editor.focus(); document.execCommand("undo"); };
+    bar.querySelector("#sb-np-redo").onclick = () => { editor.focus(); document.execCommand("redo"); };
+    bar.querySelector("#sb-np-size").onchange = (e) => { editor.focus(); document.execCommand("fontSize", false, e.target.value); };
+    bar.querySelector("#sb-np-card").onclick = () => { editor.focus(); document.execCommand("insertText", false, " :: "); };
+    bar.querySelector("#sb-np-snap").onclick = () => { guardarSnapshot(editor); abrirModalHistorial(editor); };
+    bar.querySelector("#sb-np-pin").onclick = () => gestionarPin(obtenerIdActual());
+    bar.querySelector("#sb-np-dark").onclick = () => {
+      const n = localStorage.getItem(KEY_DARK) !== "1";
+      localStorage.setItem(KEY_DARK, n ? "1" : "0");
+      aplicarDark(n);
+    };
+    editor.addEventListener("input", () => actualizarContador(editor, contador));
+    actualizarContador(editor, contador);
+    pausarObs = false;
+  }
+
+  function programar() {
+    if (pausarObs) return;
+    clearTimeout(timerDecorar);
+    timerDecorar = setTimeout(() => { decorarListaNotas(); inyectarEditorPro(); }, 180);
+  }
+
+  const vistaNotas = document.getElementById("vista-notas") || document.body;
+  new MutationObserver(programar).observe(vistaNotas, { childList: true, subtree: true });
+  setTimeout(programar, 300);
+})();
+</script>
+
+<script id="sb-calc-pro-v5">
+(function () {
+  "use strict";
+  if (window.__sbCalcProV5Loaded) return;
+  window.__sbCalcProV5Loaded = true;
+
+  const KEY_HIST = "sb_cp_hist_v5";
+  const KEY_FX = "sb_cp_fx_v5";
+  const FX_BASE = { fecha: "Respaldo local", tasas: { USD: 1, MXN: 20.2, EUR: 0.92, CAD: 1.39, GBP: 0.79 } };
+
+  const HERRAMIENTAS = [
+    { id: "area", emoji: "📐", nombre: "Área", unidades: { m2: ["Metro²", 1], km2: ["Kilómetro²", 1e6], cm2: ["Centímetro²", 0.0001], ha: ["Hectárea", 10000] } },
+    { id: "imc", emoji: "⚖️", nombre: "IMC", tipo: "imc" },
+    { id: "datos", emoji: "💾", nombre: "Datos", unidades: { MB: ["Megabyte", 1], KB: ["Kilobyte", 1 / 1024], GB: ["Gigabyte", 1024], TB: ["Terabyte", 1048576] } },
+    { id: "descuento", emoji: "🏷️", nombre: "Descuento", tipo: "descuento" },
+    { id: "longitud", emoji: "📏", nombre: "Longitud", unidades: { km: ["Kilómetro", 1000], m: ["Metro", 1], cm: ["Centímetro", 0.01], mm: ["Milímetro", 0.001] } },
+    { id: "masa", emoji: "🧱", nombre: "Masa", unidades: { kg: ["Kilogramo", 1], g: ["Gramo", 0.001], mg: ["Miligramo", 1e-6], lb: ["Libra", 0.453592] } },
+    { id: "sistemas", emoji: "🔢", nombre: "Sistema numérico", tipo: "base" },
+    { id: "velocidad", emoji: "🚀", nombre: "Velocidad", unidades: { mps: ["Metros/seg", 1], kmh: ["km/h", 1 / 3.6], kms: ["km/s", 1000], mph: ["Millas/h", 0.44704] } },
+    { id: "temperatura", emoji: "🌡️", nombre: "Temperatura", tipo: "temp" },
+    { id: "tiempo", emoji: "⏱️", nombre: "Tiempo", unidades: { h: ["Hora", 3600], min: ["Minuto", 60], s: ["Segundo", 1], d: ["Día", 86400] } },
+    { id: "volumen", emoji: "🧊", nombre: "Volumen", unidades: { L: ["Litro", 1], mL: ["Mililitro", 0.001], m3: ["Metro³", 1000], gal: ["Galón", 3.78541] } },
+    { id: "divisas", emoji: "💱", nombre: "Divisas", tipo: "fx" }
+  ];
+
+  const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const fact = (n) => {
+    const x = Math.floor(Number(n));
+    if (x < 0 || x > 170) return NaN;
+    let r = 1;
+    for (let i = 2; i <= x; i++) r *= i;
+    return r;
+  };
+
+  function evalExpr(raw, radMode) {
+    if (!raw.trim()) return "";
+    let s = raw.replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, `(${Math.PI})`).replace(/\be\b/g, `(${Math.E})`).replace(/\^/g, "**");
+    s = s.replace(/(\d+(?:\.\d+)?|\))!/g, (_, a) => `fact(${a})`);
+    const toAngle = (x) => (radMode ? x : (x * Math.PI) / 180);
+    const fromAngle = (x) => (radMode ? x : (x * 180) / Math.PI);
+    const scope = {
+      sin: (x) => Math.sin(toAngle(x)),
+      cos: (x) => Math.cos(toAngle(x)),
+      tan: (x) => Math.tan(toAngle(x)),
+      asin: (x) => fromAngle(Math.asin(x)),
+      acos: (x) => fromAngle(Math.acos(x)),
+      atan: (x) => fromAngle(Math.atan(x)),
+      ln: (x) => Math.log(x),
+      lg: (x) => Math.log10(x),
+      sqrt: (x) => Math.sqrt(x),
+      cbrt: (x) => Math.cbrt(x),
+      fact
+    };
+    const fn = new Function(...Object.keys(scope), `return (${s});`);
+    const v = fn(...Object.values(scope));
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("Error");
+    return Number(v.toPrecision(12));
+  }
+
+  function hostCalc() {
+    return document.querySelector("#vista-calculadora, #seccion-calculadora, [data-vista='calculadora']")
+      || document.getElementById("vista-funciones")
+      || document.body;
+  }
+
+  function montar() {
+    if (document.getElementById("sb-cp-root")) return;
+    const host = hostCalc();
+    if (!host) return;
+
+    let expr = "";
+    let hist = leer(KEY_HIST, []);
+    let fx = leer(KEY_FX, FX_BASE);
+    let is2nd = false;
+    let isRad = false;
+    let valA = "1";
+
+    const root = document.createElement("div");
+    root.id = "sb-cp-root";
+    root.className = "sb-cp-shell";
+    root.innerHTML = `
+      <div class="sb-cp-topbar">
+        <button type="button" class="sb-cp-navbtn activo" data-v="calc">🧮</button>
+        <button type="button" class="sb-cp-navbtn" data-v="menu">⊞</button>
+        <button type="button" class="sb-cp-navbtn" data-v="fx">💱</button>
+      </div>
+      <div class="sb-cp-view activo" data-v="calc">
+        <div class="sb-cp-hist-box" id="sb-cp-hist"></div>
+        <div class="sb-cp-expr" id="sb-cp-expr"></div>
+        <div class="sb-cp-res" id="sb-cp-res">= 0</div>
+        <div class="sb-cp-sci-grid" id="sb-cp-sci"></div>
+        <div class="sb-cp-num-grid" id="sb-cp-num"></div>
+      </div>
+      <div class="sb-cp-view" data-v="menu">
+        <div class="sb-cp-menu-grid" id="sb-cp-menu"></div>
+        <div id="sb-cp-tool-panel" style="display:none;margin-top:12px;"></div>
+      </div>
+      <div class="sb-cp-view" data-v="fx">
+        <div class="sb-cp-slot activo">
+          <select class="sb-cp-select" id="sb-cp-fx-from"></select>
+          <div class="sb-cp-slot-val"><strong id="sb-cp-fx-in">25</strong><small>Origen</small></div>
+        </div>
+        <div class="sb-cp-slot">
+          <select class="sb-cp-select" id="sb-cp-fx-to"></select>
+          <div class="sb-cp-slot-val"><strong id="sb-cp-fx-out">—</strong><small id="sb-cp-fx-meta">Respaldo local</small></div>
+        </div>
+        <button type="button" class="sb-cp-btn op" style="width:100%;margin-bottom:8px;" id="sb-cp-fx-sync">🔄 Actualizar tasas</button>
+        <div class="sb-cp-pad" id="sb-cp-fx-pad"></div>
+      </div>
+    `;
+    host.prepend(root);
+
+    const pintarHist = () => {
+      root.querySelector("#sb-cp-hist").innerHTML = hist.slice(-2).map((h) => `<div>${h.expr}<br><b>= ${h.res}</b></div>`).join("");
+    };
+
+    const pintarSci = () => {
+      const g = root.querySelector("#sb-cp-sci");
+      const k1 = is2nd ? ["2nd", "RAD", "asin(", "acos(", "atan("] : ["2nd", isRad ? "RAD" : "DEG", "sin(", "cos(", "tan("];
+      const k2 = is2nd ? ["10^", "e^", "cbrt(", "x²", "fact("] : ["x^y", "lg(", "ln(", "(", ")"];
+      g.innerHTML = "";
+      [...k1, ...k2].forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `sb-cp-btn sci ${k === "2nd" && is2nd ? "activo" : ""}`;
+        b.textContent = k;
+        b.onclick = () => {
+          if (k === "2nd") { is2nd = !is2nd; pintarSci(); return; }
+          if (k === "RAD" || k === "DEG") { isRad = !isRad; pintarSci(); return; }
+          expr += k === "x^y" ? "^" : k === "x²" ? "^2" : k === "10^" ? "10**" : k === "e^" ? "e**" : k;
+          root.querySelector("#sb-cp-expr").textContent = expr;
+        };
+        g.appendChild(b);
+      });
+    };
+
+    const resolver = () => {
+      try {
+        const r = evalExpr(expr, isRad);
+        if (r === "") return;
+        root.querySelector("#sb-cp-res").textContent = `= ${r}`;
+        hist.push({ expr, res: r });
+        hist = hist.slice(-20);
+        guardar(KEY_HIST, hist);
+        pintarHist();
+      } catch {
+        root.querySelector("#sb-cp-res").textContent = "= Error";
+      }
+    };
+
+    const numGrid = root.querySelector("#sb-cp-num");
+    [
+      ["sqrt(", "C", "⌫", "%", "÷"],
+      ["fact(", "7", "8", "9", "×"],
+      ["1/(", "4", "5", "6", "-"],
+      ["π", "1", "2", "3", "+"],
+      ["⇄", "e", "0", ".", "="]
+    ].flat().forEach((label) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const cls = label === "=" ? "eq" : (["÷", "×", "-", "+", "%", "C", "⌫"].includes(label) ? "op" : "");
+      b.className = `sb-cp-btn ${cls}`;
+      b.textContent = label === "sqrt(" ? "√x" : label === "fact(" ? "x!" : label === "1/(" ? "1/x" : label;
+      b.onclick = () => {
+        if (label === "C") { expr = ""; root.querySelector("#sb-cp-expr").textContent = ""; root.querySelector("#sb-cp-res").textContent = "= 0"; return; }
+        if (label === "⌫") { expr = expr.slice(0, -1); root.querySelector("#sb-cp-expr").textContent = expr; return; }
+        if (label === "=") { resolver(); return; }
+        if (label === "⇄") { root.querySelector('[data-v="menu"]').click(); return; }
+        expr += label;
+        root.querySelector("#sb-cp-expr").textContent = expr;
+      };
+      numGrid.appendChild(b);
+    });
+
+    const menuBox = root.querySelector("#sb-cp-menu");
+    const panel = root.querySelector("#sb-cp-tool-panel");
+
+    const buildPad = (target, onKey) => {
+      target.innerHTML = "";
+      ["7", "8", "9", "AC", "4", "5", "6", "⌫", "1", "2", "3", ".", "0"].forEach((k) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `sb-cp-btn ${k === "AC" ? "sb-cp-ac" : k === "⌫" ? "op" : ""}`;
+        btn.textContent = k;
+        btn.onclick = () => onKey(k);
+        target.appendChild(btn);
+      });
+    };
+
+    const abrirHerramienta = (t) => {
+      valA = "1";
+      panel.style.display = "block";
+
+      if (t.tipo === "imc") {
+        panel.innerHTML = `
+          <div class="sb-cp-conv-head"><button type="button" class="sb-cp-btn" id="sb-cp-back">←</button><b>${t.emoji} IMC (cm y kg)</b></div>
+          <div class="sb-cp-slot activo" data-s="cm"><span>📏 Estatura (cm)</span><strong id="sb-imc-cm">183 cm</strong></div>
+          <div class="sb-cp-slot" data-s="kg"><span>⚖️ Peso (kg)</span><strong id="sb-imc-kg">70 kg</strong></div>
+          <div id="sb-imc-txt" style="font-size:15px;font-weight:700;"></div>
+          <div class="sb-cp-imc-bar-wrap"><div class="sb-cp-imc-bar" id="sb-imc-bar"></div></div>
+          <div class="sb-cp-pad" id="sb-imc-pad"></div>
+        `;
+        let cm = "183", kg = "70", sel = "cm";
+        const calcImc = () => {
+          const m = (Number(cm) || 0) / 100;
+          const p = Number(kg) || 0;
+          if (!m || !p) return;
+          const imc = p / (m * m);
+          const estado = imc < 18.5 ? "Peso bajo" : imc < 25 ? "Peso normal" : "Sobrepeso";
+          panel.querySelector("#sb-imc-cm").textContent = `${cm} cm`;
+          panel.querySelector("#sb-imc-kg").textContent = `${kg} kg`;
+          panel.querySelector("#sb-imc-txt").textContent = `IMC: ${imc.toFixed(1)} · ${estado}`;
+          panel.querySelector("#sb-imc-bar").style.width = `${Math.min(100, Math.max(8, (imc / 35) * 100))}%`;
+        };
+        panel.querySelectorAll(".sb-cp-slot").forEach((s) => {
+          s.onclick = () => { panel.querySelectorAll(".sb-cp-slot").forEach((x) => x.classList.remove("activo")); s.classList.add("activo"); sel = s.dataset.s; };
+        });
+        buildPad(panel.querySelector("#sb-imc-pad"), (k) => {
+          const cur = sel === "cm" ? cm : kg;
+          const next = k === "AC" ? "0" : k === "⌫" ? (cur.slice(0, -1) || "0") : (cur === "0" ? k : cur + k);
+          if (sel === "cm") cm = next; else kg = next;
+          calcImc();
+        });
+        calcImc();
+        panel.querySelector("#sb-cp-back").onclick = () => { panel.style.display = "none"; };
+        return;
+      }
+
+      if (t.tipo === "descuento") {
+        panel.innerHTML = `
+          <div class="sb-cp-conv-head"><button type="button" class="sb-cp-btn" id="sb-cp-back">←</button><b>${t.emoji} Descuento</b></div>
+          <div class="sb-cp-slot activo" data-s="p"><span>💵 Precio</span><strong id="sb-desc-p">$100</strong></div>
+          <div class="sb-cp-slot" data-s="pct"><span>🏷️ % Descuento</span><strong id="sb-desc-pct">15%</strong></div>
+          <div id="sb-desc-res" style="font-size:15px;font-weight:700;color:#60a5fa;"></div>
+          <div class="sb-cp-pad" id="sb-desc-pad"></div>
+        `;
+        let p = "100", pct = "15", sel = "p";
+        const calcD = () => {
+          const precio = Number(p) || 0, desc = Number(pct) || 0;
+          const ahorro = (precio * desc) / 100;
+          panel.querySelector("#sb-desc-p").textContent = `$${precio}`;
+          panel.querySelector("#sb-desc-pct").textContent = `${desc}%`;
+          panel.querySelector("#sb-desc-res").textContent = `Final: $${(precio - ahorro).toFixed(2)} · Ahorro: $${ahorro.toFixed(2)}`;
+        };
+        panel.querySelectorAll(".sb-cp-slot").forEach((s) => {
+          s.onclick = () => { panel.querySelectorAll(".sb-cp-slot").forEach((x) => x.classList.remove("activo")); s.classList.add("activo"); sel = s.dataset.s; };
+        });
+        buildPad(panel.querySelector("#sb-desc-pad"), (k) => {
+          const cur = sel === "p" ? p : pct;
+          const next = k === "AC" ? "0" : k === "⌫" ? (cur.slice(0, -1) || "0") : (cur === "0" ? k : cur + k);
+          if (sel === "p") p = next; else pct = next;
+          calcD();
+        });
+        calcD();
+        panel.querySelector("#sb-cp-back").onclick = () => { panel.style.display = "none"; };
+        return;
+      }
+
+      const opts = t.tipo === "temp" ? [["C", "Celsius"], ["F", "Fahrenheit"], ["K", "Kelvin"]] : Object.entries(t.unidades || {});
+      panel.innerHTML = `
+        <div class="sb-cp-conv-head"><button type="button" class="sb-cp-btn" id="sb-cp-back">←</button><b>${t.emoji} ${t.nombre}</b></div>
+        <div class="sb-cp-slot activo">
+          <select class="sb-cp-select" id="sb-u1">${opts.map(([k]) => `<option value="${k}">${k}</option>`).join("")}</select>
+          <div class="sb-cp-slot-val"><strong id="sb-v1">1</strong><small id="sb-n1"></small></div>
+        </div>
+        <div class="sb-cp-slot">
+          <select class="sb-cp-select" id="sb-u2">${opts.map(([k], i) => `<option value="${k}" ${i === 1 ? "selected" : ""}>${k}</option>`).join("")}</select>
+          <div class="sb-cp-slot-val"><strong id="sb-v2">0</strong><small id="sb-n2"></small></div>
+        </div>
+        <div class="sb-cp-pad" id="sb-conv-pad"></div>
+      `;
+      const u1 = panel.querySelector("#sb-u1"), u2 = panel.querySelector("#sb-u2"), mapLabel = Object.fromEntries(opts);
+      const calcU = () => {
+        const n = Number(valA) || 0;
+        let out = 0;
+        if (t.tipo === "temp") {
+          let c = n;
+          if (u1.value === "F") c = ((n - 32) * 5) / 9;
+          if (u1.value === "K") c = n - 273.15;
+          out = u2.value === "F" ? (c * 9) / 5 + 32 : u2.value === "K" ? c + 273.15 : c;
+        } else {
+          out = (n * t.unidades[u1.value][1]) / t.unidades[u2.value][1];
+        }
+        panel.querySelector("#sb-v1").textContent = valA;
+        panel.querySelector("#sb-v2").textContent = String(Number(out.toPrecision(8)));
+        panel.querySelector("#sb-n1").textContent = mapLabel[u1.value] || "";
+        panel.querySelector("#sb-n2").textContent = mapLabel[u2.value] || "";
+      };
+      u1.onchange = u2.onchange = calcU;
+      buildPad(panel.querySelector("#sb-conv-pad"), (k) => {
+        valA = k === "AC" ? "0" : k === "⌫" ? (valA.slice(0, -1) || "0") : (valA === "0" ? k : valA + k);
+        calcU();
+      });
+      calcU();
+      panel.querySelector("#sb-cp-back").onclick = () => { panel.style.display = "none"; };
+    };
+
+    HERRAMIENTAS.forEach((t) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "sb-cp-tool";
+      card.innerHTML = `<span>${t.emoji}</span><small>${t.nombre}</small>`;
+      card.onclick = () => abrirHerramienta(t);
+      root.querySelector("#sb-cp-menu").appendChild(card);
+    });
+
+    const monedas = Object.keys(fx.tasas);
+    const fxFrom = root.querySelector("#sb-cp-fx-from"), fxTo = root.querySelector("#sb-cp-fx-to");
+    fxFrom.innerHTML = monedas.map((m) => `<option value="${m}">${m}</option>`).join("");
+    fxTo.innerHTML = monedas.map((m) => `<option value="${m}" ${m === "MXN" ? "selected" : ""}>${m}</option>`).join("");
+    let fxVal = "25";
+    const calcFx = () => {
+      const res = ((Number(fxVal) || 0) / (fx.tasas[fxFrom.value] || 1)) * (fx.tasas[fxTo.value] || 1);
+      root.querySelector("#sb-cp-fx-in").textContent = fxVal;
+      root.querySelector("#sb-cp-fx-out").textContent = res.toFixed(2);
+      root.querySelector("#sb-cp-fx-meta").textContent = fx.fecha || "Respaldo local";
+    };
+    fxFrom.onchange = fxTo.onchange = calcFx;
+    buildPad(root.querySelector("#sb-cp-fx-pad"), (k) => {
+      fxVal = k === "AC" ? "0" : k === "⌫" ? (fxVal.slice(0, -1) || "0") : (fxVal === "0" ? k : fxVal + k);
+      calcFx();
+    });
+    root.querySelector("#sb-cp-fx-sync").onclick = async () => {
+      try {
+        const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
+        if (d?.rates) { fx = { fecha: new Date().toLocaleDateString("es-MX"), tasas: d.rates }; guardar(KEY_FX, fx); }
+      } catch {}
+      calcFx();
+    };
+
+    root.querySelectorAll(".sb-cp-navbtn").forEach((btn) => {
+      btn.onclick = () => {
+        root.querySelectorAll(".sb-cp-navbtn, .sb-cp-view").forEach((x) => x.classList.remove("activo"));
+        btn.classList.add("activo");
+        root.querySelector(`.sb-cp-view[data-v="${btn.dataset.v}"]`).classList.add("activo");
+      };
+    });
+
+    pintarHist();
+    pintarSci();
+    calcFx();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
+  else montar();
+  setTimeout(montar, 400);
+})();
+</script>
+
+
+<script id="sb-traductor-v5">
+(function () {
+  "use strict";
+  if (window.__sbTraductorV5Loaded) return;
+  window.__sbTraductorV5Loaded = true;
+
+  const KEY_HIST = "sb_tr_hist_v5";
+  const KEY_FAV = "sb_tr_fav_v5";
+  const KEY_SRC = "sb_tr_src_v5";
+  const KEY_TGT = "sb_tr_lang_v5";
+
+  const IDIOMAS = [
+    { code: "es", flag: "🇲🇽", label: "Español", voice: "es-MX" },
+    { code: "en", flag: "🇺🇸", label: "Inglés", voice: "en-US" },
+    { code: "fr", flag: "🇫🇷", label: "Francés", voice: "fr-FR" },
+    { code: "pt", flag: "🇧🇷", label: "Portugués", voice: "pt-BR" },
+    { code: "de", flag: "🇩🇪", label: "Alemán", voice: "de-DE" },
+    { code: "it", flag: "🇮🇹", label: "Italiano", voice: "it-IT" },
+    { code: "ja", flag: "🇯🇵", label: "Japonés", voice: "ja-JP" },
+    { code: "ko", flag: "🇰🇷", label: "Coreano", voice: "ko-KR" },
+    { code: "zh", flag: "🇨🇳", label: "Chino", voice: "zh-CN" },
+    { code: "ar", flag: "🇸🇦", label: "Árabe", voice: "ar-SA" }
+  ];
+
+  const FRASES = {
+    Saludos: [
+      { es: "Hola, ¿cómo estás?", en: "Hello, how are you?", pron: "Jelou, jau ar iu?" },
+      { es: "Buenos días", en: "Good morning", pron: "Gud morning" },
+      { es: "Buenas tardes", en: "Good afternoon", pron: "Gud afternun" },
+      { es: "Buenas noches", en: "Good evening", pron: "Gud ivning" },
+      { es: "¿Qué tal todo?", en: "How's everything?", pron: "Jaus evrizing?" },
+      { es: "Mucho gusto", en: "Nice to meet you", pron: "Nais tu mit iu" },
+      { es: "Nos vemos mañana", en: "See you tomorrow", pron: "Si iu tumorou" },
+      { es: "Cuídate mucho", en: "Take care", pron: "Teik ker" }
+    ],
+    Direcciones: [
+      { es: "¿Dónde está la estación?", en: "Where is the station?", pron: "Uer is de steishon?" },
+      { es: "¿Dónde está el baño?", en: "Where is the restroom?", pron: "Uer is de restrum?" },
+      { es: "Gira a la derecha", en: "Turn right", pron: "Tern rait" },
+      { es: "Gira a la izquierda", en: "Turn left", pron: "Tern left" },
+      { es: "Sigue derecho", en: "Go straight", pron: "Gou streit" },
+      { es: "¿Está lejos de aquí?", en: "Is it far from here?", pron: "Is it far from jir?" },
+      { es: "Aquí me bajo", en: "I'll get off here", pron: "Ail get of jir" },
+      { es: "Busco esta dirección", en: "I'm looking for this address", pron: "Aim luking for dis adres" }
+    ],
+    Emergencias: [
+      { es: "¡Ayuda, por favor!", en: "Help, please!", pron: "Jelp, plis!" },
+      { es: "Necesito un médico", en: "I need a doctor", pron: "Ai nid a doktor" },
+      { es: "Llama a una ambulancia", en: "Call an ambulance", pron: "Kol an ambyulans" },
+      { es: "Llama a la policía", en: "Call the police", pron: "Kol de polis" },
+      { es: "Estoy perdido", en: "I am lost", pron: "Ai am lost" },
+      { es: "Me siento mal", en: "I feel sick", pron: "Ai fil sik" },
+      { es: "Perdí mi mochila", en: "I lost my backpack", pron: "Ai lost mai bakpak" },
+      { es: "Es una emergencia", en: "It's an emergency", pron: "Its an imeryensi" }
+    ],
+    Preguntas: [
+      { es: "¿Cuánto cuesta?", en: "How much is it?", pron: "Jau mach is it?" },
+      { es: "¿Puedes repetir?", en: "Can you repeat?", pron: "Kan iu ripit?" },
+      { es: "¿Hablas español?", en: "Do you speak Spanish?", pron: "Du iu spik Spanish?" },
+      { es: "¿Qué hora es?", en: "What time is it?", pron: "Uat taim is it?" },
+      { es: "¿Cómo se dice esto?", en: "How do you say this?", pron: "Jau du iu sei dis?" },
+      { es: "¿Tienes wifi?", en: "Do you have Wi-Fi?", pron: "Du iu jav uaifai?" },
+      { es: "¿Está abierto?", en: "Is it open?", pron: "Is it oupen?" },
+      { es: "¿Me puedes ayudar?", en: "Can you help me?", pron: "Kan iu jelp mi?" }
+    ],
+    Respuestas: [
+      { es: "Sí, entiendo", en: "Yes, I understand", pron: "Ies, ai anderstand" },
+      { es: "No lo sé", en: "I don't know", pron: "Ai dont nou" },
+      { es: "Un momento, por favor", en: "One moment, please", pron: "Uan moument, plis" },
+      { es: "Estoy de acuerdo", en: "I agree", pron: "Ai agri" },
+      { es: "No, gracias", en: "No, thank you", pron: "Nou, zank iu" },
+      { es: "Claro que sí", en: "Of course", pron: "Ov kors" },
+      { es: "Tal vez después", en: "Maybe later", pron: "Meibi leiter" },
+      { es: "No importa", en: "It doesn't matter", pron: "It dasnt mater" }
+    ],
+    Números: [
+      { es: "Uno, dos, tres", en: "One, two, three", pron: "Uan, tu, zri" },
+      { es: "Cuatro, cinco, seis", en: "Four, five, six", pron: "For, faiv, siks" },
+      { es: "Siete, ocho, nueve", en: "Seven, eight, nine", pron: "Sevn, eit, nain" },
+      { es: "Diez y veinte", en: "Ten and twenty", pron: "Ten and tuenti" },
+      { es: "Cincuenta", en: "Fifty", pron: "Fifti" },
+      { es: "Cien", en: "One hundred", pron: "Uan jandred" },
+      { es: "Mil", en: "One thousand", pron: "Uan zausand" },
+      { es: "La mitad", en: "Half", pron: "Jaf" }
+    ],
+    Cotidianas: [
+      { es: "Un café, por favor", en: "A coffee, please", pron: "A kofi, plis" },
+      { es: "Gracias por tu ayuda", en: "Thank you for your help", pron: "Zank iu for ior jelp" },
+      { es: "Perdón por llegar tarde", en: "Sorry for being late", pron: "Sori for biing leit" },
+      { es: "¿Me pasas la contraseña?", en: "Can you pass the password?", pron: "Kan iu pas de pasuord?" },
+      { es: "Voy a estudiar un rato", en: "I'm going to study for a bit", pron: "Aim going tu stadi for a bit" },
+      { es: "Tengo tarea pendiente", en: "I have homework due", pron: "Ai jav joumuork diu" },
+      { es: "¿Qué comemos hoy?", en: "What are we eating today?", pron: "Uat ar ui iting tudei?" },
+      { es: "Buen viaje", en: "Have a safe trip", pron: "Jav a seif trip" }
+    ]
+  };
+
+  const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const infoIdioma = (code) => IDIOMAS.find((i) => i.code === code) || IDIOMAS[0];
+
+  function hablar(texto, langCode) {
+    if (!("speechSynthesis" in window) || !texto) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = infoIdioma(langCode).voice;
+    u.rate = 0.7;
+    window.speechSynthesis.speak(u);
+  }
+
+  async function traducirOnline(texto, source, target) {
+    if (source === target) return texto;
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${encodeURIComponent(source)}|${encodeURIComponent(target)}`;
+      const r = await fetch(url);
+      const d = await r.json();
+      if (d?.responseData?.translatedText) return d.responseData.translatedText;
+    } catch {}
+    return `[Offline] ${texto}`;
+  }
+
+  function buscarHost() {
+    return document.getElementById("sb-traductor-host");
+  }
+
+  function montar() {
+    if (document.getElementById("sb-tr-root")) return;
+    const host = buscarHost();
+    if (!host) return;
+
+    let srcLang = localStorage.getItem(KEY_SRC) || "es";
+    let tgtLang = localStorage.getItem(KEY_TGT) || "en";
+    let hist = leer(KEY_HIST, []);
+    let favs = leer(KEY_FAV, []);
+    let catActiva = Object.keys(FRASES)[0];
+    let actualLibre = null;
+    let timerInput = null;
+
+    const root = document.createElement("div");
+    root.id = "sb-tr-root";
+    root.className = "sb-tr-shell";
+    root.innerHTML = `
+      <div class="sb-tr-top">
+        <span class="sb-tr-badge" id="sb-tr-corner"></span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select class="sb-cp-select" id="sb-tr-src"></select>
+          <button type="button" class="sb-tr-btn" id="sb-tr-swap" title="Intercambiar idiomas">⇄</button>
+          <select class="sb-cp-select" id="sb-tr-tgt"></select>
+        </div>
+      </div>
+
+      <div class="sb-tr-tabs">
+        <button type="button" class="sb-tr-tab activo" data-p="libre">🔤 Traductor</button>
+        <button type="button" class="sb-tr-tab" data-p="frases">⚡ Frases rápidas</button>
+        <button type="button" class="sb-tr-tab" data-p="hist">🕒 Historial</button>
+        <button type="button" class="sb-tr-tab" data-p="fav">⭐ Favoritos</button>
+      </div>
+
+      <div class="sb-tr-panel activo" data-panel="libre">
+        <div class="sb-tr-box">
+          <small style="color:#94a3b8;" id="sb-tr-in-lbl"></small>
+          <textarea class="sb-tr-textarea" id="sb-tr-in" placeholder="Escribe una palabra o frase..."></textarea>
+        </div>
+        <div class="sb-tr-box">
+          <div class="sb-tr-actions" style="margin-top:0;margin-bottom:6px;">
+            <small style="color:#60a5fa;" id="sb-tr-out-lbl"></small>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="sb-tr-btn" id="sb-tr-voz">🔊 0.7x</button>
+              <button type="button" class="sb-tr-btn" id="sb-tr-fav-libre">☆ Guardar</button>
+            </div>
+          </div>
+          <div id="sb-tr-out" style="min-height:48px;font-size:15px;font-weight:700;">—</div>
+        </div>
+        <button type="button" class="sb-tr-btn primary" id="sb-tr-enviar">🌐 Traducir</button>
+      </div>
+
+      <div class="sb-tr-panel" data-panel="frases">
+        <div class="sb-tr-cats" id="sb-tr-cats"></div>
+        <div id="sb-tr-phrases"></div>
+      </div>
+
+      <div class="sb-tr-panel" data-panel="hist">
+        <div id="sb-tr-hist-list"></div>
+      </div>
+
+      <div class="sb-tr-panel" data-panel="fav">
+        <div id="sb-tr-fav-list"></div>
+      </div>
+    `;
+
+    host.prepend(root);
+
+    const selSrc = root.querySelector("#sb-tr-src");
+    const selTgt = root.querySelector("#sb-tr-tgt");
+    const opciones = IDIOMAS.map((i) => `<option value="${i.code}">${i.flag} ${i.label}</option>`).join("");
+    selSrc.innerHTML = opciones;
+    selTgt.innerHTML = opciones;
+    selSrc.value = srcLang;
+    selTgt.value = tgtLang;
+
+    const actualizarEtiquetas = () => {
+      const s = infoIdioma(srcLang);
+      const t = infoIdioma(tgtLang);
+      root.querySelector("#sb-tr-corner").textContent = `${s.flag} ${s.label} -> ${t.flag} ${t.label}`;
+      root.querySelector("#sb-tr-in-lbl").textContent = `${s.flag} ${s.label}`;
+      root.querySelector("#sb-tr-out-lbl").textContent = `${t.flag} ${t.label}`;
+    };
+
+    const cambiarPanel = (name) => {
+      root.querySelectorAll(".sb-tr-tab, .sb-tr-panel").forEach((x) => x.classList.remove("activo"));
+      root.querySelector(`.sb-tr-tab[data-p="${name}"]`).classList.add("activo");
+      root.querySelector(`.sb-tr-panel[data-panel="${name}"]`).classList.add("activo");
+    };
+
+    const esFav = (id) => favs.some((f) => f.id === id);
+    const toggleFav = (item) => {
+      if (esFav(item.id)) favs = favs.filter((f) => f.id !== item.id);
+      else favs.unshift(item);
+      guardar(KEY_FAV, favs);
+      pintarListas();
+    };
+
+    const renderBloquesHTML = (item) => `
+      <div class="sb-tr-phrase">
+        <div class="sb-tr-actions" style="margin-top:0;">
+          <button type="button" class="sb-tr-btn" data-speak="${encodeURIComponent(item.targetText)}">🔊 0.7x</button>
+          <button type="button" class="sb-tr-btn" data-favid="${encodeURIComponent(item.id)}">${esFav(item.id) ? "★ Guardado" : "☆ Favorito"}</button>
+        </div>
+        <div class="sb-tr-blocks">
+          <div class="sb-tr-block"><small>Español</small>${item.es}</div>
+          <div class="sb-tr-block"><small>${item.langLabel}</small>${item.targetText}</div>
+          <div class="sb-tr-block"><small>Pronunciación</small>${item.pron}</div>
+        </div>
+      </div>
+    `;
+
+    const pintarFrases = () => {
+      const cats = root.querySelector("#sb-tr-cats");
+      cats.innerHTML = Object.keys(FRASES).map((c) =>
+        `<button type="button" class="sb-tr-tab ${c === catActiva ? "activo" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      cats.querySelectorAll("[data-cat]").forEach((b) => {
+        b.onclick = () => { catActiva = b.dataset.cat; pintarFrases(); };
+      });
+
+      const t = infoIdioma(tgtLang);
+      const list = (FRASES[catActiva] || []).map((f, i) => ({
+        id: `phrase-${catActiva}-${i}-${tgtLang}`,
+        es: f.es,
+        langLabel: `${t.flag} ${t.label}`,
+        targetText: tgtLang === "en" ? f.en : `${f.en} (${t.label})`,
+        pron: f.pron,
+        langCode: tgtLang
+      }));
+
+      const cont = root.querySelector("#sb-tr-phrases");
+      cont.innerHTML = list.map(renderBloquesHTML).join("");
+      cont.querySelectorAll("[data-speak]").forEach((btn) => {
+        btn.onclick = () => hablar(decodeURIComponent(btn.dataset.speak), tgtLang);
+      });
+      cont.querySelectorAll("[data-favid]").forEach((btn) => {
+        const id = decodeURIComponent(btn.dataset.favid);
+        const item = list.find((x) => x.id === id);
+        if (item) btn.onclick = () => { toggleFav(item); pintarFrases(); };
+      });
+    };
+
+    const pintarListas = () => {
+      const hBox = root.querySelector("#sb-tr-hist-list");
+      hBox.innerHTML = hist.length ? hist.map((h) => `
+        <div class="sb-tr-list-item">
+          <div><b>${h.es}</b><div style="font-size:12px;color:#93c5fd;">${h.langLabel}: ${h.targetText}</div></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="sb-tr-btn" data-h-speak="${encodeURIComponent(h.targetText)}" data-h-lang="${h.langCode || tgtLang}">🔊</button>
+            <button type="button" class="sb-tr-btn" data-h-fav="${encodeURIComponent(h.id)}">${esFav(h.id) ? "★" : "☆"}</button>
+          </div>
+        </div>`).join("") : `<p style="font-size:12px;color:#94a3b8;">Sin historial todavía.</p>`;
+
+      const fBox = root.querySelector("#sb-tr-fav-list");
+      fBox.innerHTML = favs.length ? favs.map((f) => `
+        <div class="sb-tr-list-item">
+          <div><b>${f.es}</b><div style="font-size:12px;color:#93c5fd;">${f.langLabel}: ${f.targetText}</div></div>
+          <button type="button" class="sb-tr-btn" data-f-del="${encodeURIComponent(f.id)}">Quitar</button>
+        </div>`).join("") : `<p style="font-size:12px;color:#94a3b8;">Sin favoritos guardados.</p>`;
+
+      hBox.querySelectorAll("[data-h-speak]").forEach((b) => {
+        b.onclick = () => hablar(decodeURIComponent(b.dataset.hSpeak), b.dataset.hLang);
+      });
+      hBox.querySelectorAll("[data-h-fav]").forEach((b) => {
+        const id = decodeURIComponent(b.dataset.hFav);
+        const item = hist.find((x) => x.id === id);
+        if (item) b.onclick = () => toggleFav(item);
+      });
+      fBox.querySelectorAll("[data-f-del]").forEach((b) => {
+        const id = decodeURIComponent(b.dataset.fDel);
+        b.onclick = () => {
+          favs = favs.filter((x) => x.id !== id);
+          guardar(KEY_FAV, favs);
+          pintarListas();
+        };
+      });
+    };
+
+    const ejecutarTraduccion = async (guardarEnHist = false) => {
+      const txt = (root.querySelector("#sb-tr-in").value || "").trim();
+      const outEl = root.querySelector("#sb-tr-out");
+      if (!txt) {
+        outEl.textContent = "—";
+        actualLibre = null;
+        return;
+      }
+      const t = infoIdioma(tgtLang);
+      const out = await traducirOnline(txt, srcLang, tgtLang);
+      actualLibre = {
+        id: `tr-${srcLang}-${tgtLang}-${txt.toLowerCase()}`,
+        es: txt,
+        langLabel: `${t.flag} ${t.label}`,
+        targetText: out,
+        pron: "Toca 🔊 0.7x para escuchar",
+        langCode: tgtLang
+      };
+      outEl.textContent = out;
+      root.querySelector("#sb-tr-fav-libre").textContent = esFav(actualLibre.id) ? "★ Guardado" : "☆ Guardar";
+      if (guardarEnHist) {
+        hist = [actualLibre, ...hist.filter((x) => x.id !== actualLibre.id)].slice(0, 30);
+        guardar(KEY_HIST, hist);
+        pintarListas();
+      }
+    };
+
+    selSrc.onchange = () => {
+      srcLang = selSrc.value;
+      localStorage.setItem(KEY_SRC, srcLang);
+      actualizarEtiquetas();
+      ejecutarTraduccion(false);
+    };
+    selTgt.onchange = () => {
+      tgtLang = selTgt.value;
+      localStorage.setItem(KEY_TGT, tgtLang);
+      actualizarEtiquetas();
+      pintarFrases();
+      ejecutarTraduccion(false);
+    };
+    root.querySelector("#sb-tr-swap").onclick = () => {
+      const tmp = srcLang;
+      srcLang = tgtLang;
+      tgtLang = tmp;
+      selSrc.value = srcLang;
+      selTgt.value = tgtLang;
+      localStorage.setItem(KEY_SRC, srcLang);
+      localStorage.setItem(KEY_TGT, tgtLang);
+      actualizarEtiquetas();
+      pintarFrases();
+      ejecutarTraduccion(false);
+    };
+
+    root.querySelector("#sb-tr-in").addEventListener("input", () => {
+      clearTimeout(timerInput);
+      timerInput = setTimeout(() => ejecutarTraduccion(false), 450);
+    });
+
+    root.querySelector("#sb-tr-voz").onclick = () => {
+      if (actualLibre) hablar(actualLibre.targetText, tgtLang);
+    };
+    root.querySelector("#sb-tr-fav-libre").onclick = () => {
+      if (!actualLibre) return;
+      toggleFav(actualLibre);
+      root.querySelector("#sb-tr-fav-libre").textContent = esFav(actualLibre.id) ? "★ Guardado" : "☆ Guardar";
+    };
+    root.querySelector("#sb-tr-enviar").onclick = () => ejecutarTraduccion(true);
+
+    root.querySelectorAll(".sb-tr-tab").forEach((t) => {
+      t.onclick = () => cambiarPanel(t.dataset.p);
+    });
+
+    actualizarEtiquetas();
+    pintarFrases();
+    pintarListas();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
+  else montar();
+  setTimeout(montar, 400);
+})();
+</script>
+<script id="sb-i18n-v5">
+(function () {
+  "use strict";
+  if (window.__sbI18nV5Loaded) return;
+  window.__sbI18nV5Loaded = true;
+
+  const KEY_LANG = "sb_ui_lang_v5";
+  const KEY_CACHE = "sb_ui_i18n_cache_v5";
+
+  const BASE = {
+    "Configuración del Sistema": "Configuración del Sistema",
+    "Idioma / Language": "Idioma / Language",
+    "Modo Oscuro": "Modo Oscuro",
+    "Activar": "Activar",
+    "Biblioteca de Fondos": "Biblioteca de Fondos",
+    "Cofre Diario": "Cofre Diario",
+    "inicio": "inicio",
+    "funciones": "funciones",
+    "tienda": "tienda",
+    "perfil": "perfil",
+    "amigos": "amigos",
+    "config": "config",
+    "Sesión": "Sesión"
+  };
+
+  const LOCAL_PACK = {
+    en: {
+      "Configuración del Sistema": "System Settings",
+      "Idioma / Language": "Language",
+      "Modo Oscuro": "Dark Mode",
+      "Activar": "Enable",
+      "Biblioteca de Fondos": "Background Library",
+      "Cofre Diario": "Daily Chest",
+      "inicio": "home",
+      "funciones": "tools",
+      "tienda": "store",
+      "perfil": "profile",
+      "amigos": "friends",
+      "config": "settings",
+      "Sesión": "Session"
+    },
+    ja: {
+      "Configuración del Sistema": "システム設定",
+      "Idioma / Language": "言語",
+      "Modo Oscuro": "ダークモード",
+      "Activar": "有効にする",
+      "Biblioteca de Fondos": "背景ライブラリ",
+      "Cofre Diario": "デイリー宝箱",
+      "inicio": "ホーム",
+      "funciones": "機能",
+      "tienda": "ストア",
+      "perfil": "プロフィール",
+      "amigos": "友達",
+      "config": "設定",
+      "Sesión": "セッション"
+    },
+    fr: {
+      "Configuración del Sistema": "Paramètres système",
+      "Idioma / Language": "Langue",
+      "Modo Oscuro": "Mode sombre",
+      "Activar": "Activer",
+      "Biblioteca de Fondos": "Bibliothèque d'arrière-plans",
+      "Cofre Diario": "Coffre quotidien",
+      "inicio": "accueil",
+      "funciones": "outils",
+      "tienda": "boutique",
+      "perfil": "profil",
+      "amigos": "amis",
+      "config": "réglages",
+      "Sesión": "Session"
+    },
+    pt: {
+      "Configuración del Sistema": "Configurações do sistema",
+      "Idioma / Language": "Idioma",
+      "Modo Oscuro": "Modo escuro",
+      "Activar": "Ativar",
+      "Biblioteca de Fondos": "Biblioteca de fundos",
+      "Cofre Diario": "Baú diário",
+      "inicio": "início",
+      "funciones": "funções",
+      "tienda": "loja",
+      "perfil": "perfil",
+      "amigos": "amigos",
+      "config": "config",
+      "Sesión": "Sessão"
+    },
+    de: {
+      "Configuración del Sistema": "Systemeinstellungen",
+      "Idioma / Language": "Sprache",
+      "Modo Oscuro": "Dunkelmodus",
+      "Activar": "Aktivieren",
+      "Biblioteca de Fondos": "Hintergrundbibliothek",
+      "Cofre Diario": "Tages truhe",
+      "inicio": "start",
+      "funciones": "tools",
+      "tienda": "shop",
+      "perfil": "profil",
+      "amigos": "freunde",
+      "config": "einstellungen",
+      "Sesión": "Sitzung"
+    },
+    it: {
+      "Configuración del Sistema": "Impostazioni di sistema",
+      "Idioma / Language": "Lingua",
+      "Modo Oscuro": "Modalità scura",
+      "Activar": "Attiva",
+      "Biblioteca de Fondos": "Libreria sfondi",
+      "Cofre Diario": "Forziere giornaliero",
+      "inicio": "home",
+      "funciones": "strumenti",
+      "tienda": "negozio",
+      "perfil": "profilo",
+      "amigos": "amici",
+      "config": "impostazioni",
+      "Sesión": "Sessione"
+    },
+    ko: {
+      "Configuración del Sistema": "시스템 설정",
+      "Idioma / Language": "언어",
+      "Modo Oscuro": "다크 모드",
+      "Activar": "활성화",
+      "Biblioteca de Fondos": "배경 라이브러리",
+      "Cofre Diario": "일일 상자",
+      "inicio": "홈",
+      "funciones": "기능",
+      "tienda": "상점",
+      "perfil": "프로필",
+      "amigos": "친구",
+      "config": "설정",
+      "Sesión": "세션"
+    },
+    zh: {
+      "Configuración del Sistema": "系统设置",
+      "Idioma / Language": "语言",
+      "Modo Oscuro": "深色模式",
+      "Activar": "启用",
+      "Biblioteca de Fondos": "背景库",
+      "Cofre Diario": "每日宝箱",
+      "inicio": "首页",
+      "funciones": "功能",
+      "tienda": "商店",
+      "perfil": "个人",
+      "amigos": "好友",
+      "config": "设置",
+      "Sesión": "会话"
+    },
+    ar: {
+      "Configuración del Sistema": "إعدادات النظام",
+      "Idioma / Language": "اللغة",
+      "Modo Oscuro": "الوضع الداكن",
+      "Activar": "تفعيل",
+      "Biblioteca de Fondos": "مكتبة الخلفيات",
+      "Cofre Diario": "الصندوق اليومي",
+      "inicio": "الرئيسية",
+      "funciones": "الأدوات",
+      "tienda": "المتجر",
+      "perfil": "الملف",
+      "amigos": "الأصدقاء",
+      "config": "الإعدادات",
+      "Sesión": "الجلسة"
+    }
+  };
+
+  const leerCache = () => {
+    try { return JSON.parse(localStorage.getItem(KEY_CACHE)) || {}; } catch { return {}; }
+  };
+  const guardarCache = (obj) => {
+    try { localStorage.setItem(KEY_CACHE, JSON.stringify(obj)); } catch {}
+  };
+
+  function normalizarCodigo(raw) {
+    const v = String(raw || "").toLowerCase();
+    if (v.startsWith("es")) return "es";
+    if (v.startsWith("en")) return "en";
+    if (v.startsWith("ja") || v.includes("jp")) return "ja";
+    if (v.startsWith("fr")) return "fr";
+    if (v.startsWith("pt")) return "pt";
+    if (v.startsWith("de")) return "de";
+    if (v.startsWith("it")) return "it";
+    if (v.startsWith("ko") || v.includes("kr")) return "ko";
+    if (v.startsWith("zh") || v.includes("cn")) return "zh";
+    if (v.startsWith("ar") || v.includes("sa")) return "ar";
+    return "es";
+  }
+
+  function buscarSelectIdioma() {
+    const selects = Array.from(document.querySelectorAll("select"));
+    return selects.find((s) => {
+      const vals = Array.from(s.options).map((o) => (o.value + " " + o.textContent).toLowerCase());
+      return vals.some((t) => t.includes("日本語") || t.includes("français") || t.includes("english"));
+    }) || null;
+  }
+
+  function recolectarNodosTexto() {
+    const excluidos = ["sb-cp-root", "sb-tr-root", "sb-flash-modal", "sb-emergencia-modal", "sb-domino-modal"];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodos = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const el = n.parentElement;
+      if (!el || ["SCRIPT", "STYLE", "OPTION", "TEXTAREA", "INPUT"].includes(el.tagName)) continue;
+      if (excluidos.some((id) => el.closest("#" + id))) continue;
+      const limpio = n.nodeValue.replace(/\s+/g, " ").trim();
+      if (!limpio || limpio.length > 90) continue;
+      if (!n.datasetKey) {
+        if (BASE[limpio] || el.hasAttribute("data-i18n")) {
+          n._sbOrig = limpio;
+          n._sbEl = el;
+          nodos.push(n);
+        } else {
+          const navMatch = Object.keys(BASE).find((k) => k === limpio.toLowerCase());
+          if (navMatch) {
+            n._sbOrig = navMatch;
+            n._sbEl = el;
+            nodos.push(n);
+          }
+        }
+      } else {
+        nodos.push(n);
+      }
+    }
+    return nodos;
+  }
+
+  async function traducirRemoto(texto, lang) {
+    const cache = leerCache();
+    const clave = `${lang}::${texto}`;
+    if (cache[clave]) return cache[clave];
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=es|${encodeURIComponent(lang)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const out = data?.responseData?.translatedText;
+      if (out && !out.includes("MYMEMORY WARNING")) {
+        cache[clave] = out;
+        guardarCache(cache);
+        return out;
+      }
+    } catch {}
+    return texto;
+  }
+
+  async function aplicarIdioma(langCode) {
+    const lang = normalizarCodigo(langCode);
+    localStorage.setItem(KEY_LANG, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+    const nodos = recolectarNodosTexto();
+    for (const n of nodos) {
+      const orig = n._sbOrig;
+      if (!orig) continue;
+      if (lang === "es") {
+        n.nodeValue = orig;
+        continue;
+      }
+      const local = LOCAL_PACK[lang]?.[orig];
+      if (local) {
+        n.nodeValue = local;
+      } else {
+        n.nodeValue = await traducirRemoto(orig, lang);
+      }
+    }
+  }
+
+  function iniciar() {
+    const sel = buscarSelectIdioma();
+    const guardado = localStorage.getItem(KEY_LANG) || sel?.value || "es";
+    if (sel && guardado) sel.value = guardado;
+
+    if (sel) {
+      sel.addEventListener("change", () => aplicarIdioma(sel.value));
+    }
+    aplicarIdioma(guardado);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+})();
+</script>
+<script id="sb-motion-v5">
+(function () {
+  "use strict";
+  if (window.__sbMotionV5Loaded) return;
+  window.__sbMotionV5Loaded = true;
+
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1) Animación de entrada al cambiar de .vista (sin tocar display:none)
+  const vistaObs = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type !== "attributes" || m.attributeName !== "style") continue;
+      const el = m.target;
+      if (!(el instanceof HTMLElement) || !el.classList.contains("vista")) continue;
+      if (el.style.display !== "none" && !prefersReduced) {
+        el.classList.remove("sb-view-enter");
+        void el.offsetWidth;
+        el.classList.add("sb-view-enter");
+      }
+    }
+  });
+  document.querySelectorAll(".vista").forEach((v) => {
+    vistaObs.observe(v, { attributes: true, attributeFilter: ["style"] });
+  });
+
+  // 2) Pestaña deslizante en Traductor y Calculadora
+  function syncIndicator(bar, activeSelector) {
+    if (!bar) return;
+    const active = bar.querySelector(activeSelector);
+    if (!active) return;
+    let ind = bar.querySelector(":scope > .sb-tab-indicator");
+    if (!ind) {
+      ind = document.createElement("span");
+      ind.className = "sb-tab-indicator";
+      bar.appendChild(ind);
+    }
+    ind.style.width = `${active.offsetWidth}px`;
+    ind.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+  }
+
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest(".sb-tr-tab, .sb-cp-navbtn");
+    if (tab && tab.parentElement) {
+      requestAnimationFrame(() => syncIndicator(tab.parentElement, ".activo"));
+    }
+
+    // 3) Corazón líquido / pulso en botones de favorito
+    const favBtn = e.target.closest("[data-favid], [data-h-fav], #sb-tr-fav-libre");
+    if (favBtn && !prefersReduced) {
+      favBtn.classList.remove("sb-fav-pop");
+      void favBtn.offsetWidth;
+      favBtn.classList.add("sb-fav-pop");
+    }
+
+    // 4) Origen exacto para menús emergentes
+    const menuTrigger = e.target.closest("[data-menu-origin]");
+    if (menuTrigger) {
+      const targetId = menuTrigger.getAttribute("data-menu-origin");
+      const menu = targetId ? document.getElementById(targetId) : null;
+      if (menu) {
+        const r = menuTrigger.getBoundingClientRect();
+        menu.style.setProperty("--sb-ox", `${r.left + r.width / 2}px`);
+        menu.style.setProperty("--sb-oy", `${r.top + r.height / 2}px`);
+        menu.classList.add("sb-menu-origin");
+      }
+    }
+  });
+
+  // 5) Botón magnético suave (solo escritorio con puntero fino)
+  if (!prefersReduced && window.matchMedia("(pointer: fine)").matches) {
+    document.addEventListener("pointermove", (e) => {
+      const btn = e.target.closest(".sb-cp-btn.eq, .sb-tr-btn.primary");
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const dx = ((e.clientX - (r.left + r.width / 2)) / r.width) * 6;
+      const dy = ((e.clientY - (r.top + r.height / 2)) / r.height) * 6;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    }, { passive: true });
+
+    document.addEventListener("pointerout", (e) => {
+      const btn = e.target.closest(".sb-cp-btn.eq, .sb-tr-btn.primary");
+      if (btn) btn.style.transform = "";
+    }, { passive: true });
+  }
+
+  // 6) Mantener para borrar (botones con data-hold-delete="true")
+  let holdRaf = 0;
+  let holdStart = 0;
+  let holdEl = null;
+  const HOLD_MS = 650;
+
+  function cancelHold() {
+    cancelAnimationFrame(holdRaf);
+    if (holdEl) {
+      holdEl.style.setProperty("--sb-hold", "0");
+      holdEl = null;
+    }
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest("[data-hold-delete='true']");
+    if (!btn) return;
+    cancelHold();
+    holdEl = btn;
+    holdStart = performance.now();
+    const tick = (now) => {
+      if (!holdEl) return;
+      const p = Math.min(1, (now - holdStart) / HOLD_MS);
+      holdEl.style.setProperty("--sb-hold", p.toFixed(3));
+      if (p >= 1) {
+        const target = holdEl;
+        cancelHold();
+        target.dispatchEvent(new CustomEvent("sb:hold-complete", { bubbles: true }));
+      } else {
+        holdRaf = requestAnimationFrame(tick);
+      }
+    };
+    holdRaf = requestAnimationFrame(tick);
+  });
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
+    document.addEventListener(ev, cancelHold, { passive: true });
+  });
+
+  // 7) Inclinación por velocidad en sliders/rangos
+  document.addEventListener("input", (e) => {
+    const inp = e.target;
+    if (!(inp instanceof HTMLInputElement) || inp.type !== "range" || prefersReduced) return;
+    const prev = Number(inp.dataset.sbPrevVal ?? inp.value);
+    const vel = Math.min(12, Math.max(-12, (Number(inp.value) - prev) * 0.4));
+    inp.dataset.sbPrevVal = inp.value;
+    inp.style.transform = `rotate(${vel.toFixed(1)}deg)`;
+    clearTimeout(inp._sbTiltTimer);
+    inp._sbTiltTimer = setTimeout(() => { inp.style.transform = ""; }, 140);
+  }, { passive: true });
+
+  // API ligera para "Botón a progreso" en cargas/guardados
+  window.sbSetButtonProgress = function (btn, progress01) {
+    if (!btn) return;
+    const p = Math.max(0, Math.min(1, Number(progress01) || 0));
+    btn.classList.add("sb-btn-progress");
+    btn.style.setProperty("--sb-prog", String(p));
+    if (p >= 1) setTimeout(() => { btn.classList.remove("sb-btn-progress"); btn.style.removeProperty("--sb-prog"); }, 240);
+  };
+
+  setTimeout(() => {
+    syncIndicator(document.querySelector(".sb-tr-tabs"), ".activo");
+    syncIndicator(document.querySelector(".sb-cp-topbar"), ".activo");
+  }, 450);
+})();
+</script>
+<script id="sb-motion-v5-extras">
+(function () {
+  "use strict";
+  if (window.__sbMotionExtrasLoaded) return;
+  window.__sbMotionExtrasLoaded = true;
+
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1) Cuadro azul deslizable en la barra inferior (inicio, funciones, tienda, perfil, amigos, config)
+  function buscarBarraNav() {
+    const candidatos = Array.from(document.querySelectorAll("nav, footer, .bottom-nav, .barra-inferior, [class*='nav']"));
+    return candidatos.find((el) => {
+      const txt = (el.innerText || "").toLowerCase();
+      return txt.includes("inicio") && txt.includes("config") && el.querySelectorAll("button, a, [onclick]").length >= 4;
+    }) || null;
+  }
+
+  function moverCuadroNav(bar, itemActivo) {
+    if (!bar || !itemActivo) return;
+    if (getComputedStyle(bar).position === "static") bar.style.position = "relative";
+    let pill = bar.querySelector(":scope > .sb-nav-pill");
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.className = "sb-nav-pill";
+      bar.prepend(pill);
+    }
+    const rBar = bar.getBoundingClientRect();
+    const rItem = itemActivo.getBoundingClientRect();
+    const left = rItem.left - rBar.left + bar.scrollLeft;
+    pill.style.width = `${rItem.width}px`;
+    pill.style.transform = `translate3d(${left}px, 0, 0)`;
+    bar.querySelectorAll("button, a, [onclick]").forEach((el) => {
+      if (el !== pill && el.style) el.style.position = "relative", el.style.zIndex = "1";
+    });
+  }
+
+  const navBar = buscarBarraNav();
+  if (navBar) {
+    const items = Array.from(navBar.querySelectorAll("button, a, [onclick]"));
+    const inicial = items.find((el) => /inicio/i.test(el.innerText || "")) || items[0];
+    setTimeout(() => moverCuadroNav(navBar, inicial), 250);
+
+    navBar.addEventListener("click", (e) => {
+      const item = e.target.closest("button, a, [onclick]");
+      if (!item || item === navBar) return;
+      requestAnimationFrame(() => moverCuadroNav(navBar, item));
+    });
+    window.addEventListener("resize", () => {
+      const actual = items.find((el) => el.classList.contains("activo") || el.classList.contains("active")) || inicial;
+      moverCuadroNav(navBar, actual);
+    }, { passive: true });
+  }
+
+  // 2) Despliegue fluido de arriba a abajo al elegir herramienta en Calculadora Pro
+  document.addEventListener("click", (e) => {
+    const tool = e.target.closest("#sb-cp-menu .sb-cp-tool");
+    if (!tool || prefersReduced) return;
+    requestAnimationFrame(() => {
+      const panel = document.getElementById("sb-cp-tool-panel");
+      if (!panel) return;
+      panel.classList.remove("sb-panel-drop");
+      void panel.offsetWidth;
+      panel.classList.add("sb-panel-drop");
+    });
+  });
+
+  // 3) Esqueleto que revela lento al cambiar idioma en Configuración
+  let overlay = document.getElementById("sb-lang-reveal");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "sb-lang-reveal";
+    overlay.className = "sb-lang-reveal-overlay";
+    document.body.appendChild(overlay);
+  }
+
+  let langTimer = null;
+  document.addEventListener("change", (e) => {
+    const sel = e.target;
+    if (!(sel instanceof HTMLSelectElement)) return;
+    const opts = Array.from(sel.options).map((o) => (o.value + " " + o.textContent).toLowerCase());
+    const esSelectorIdioma = opts.some((t) => t.includes("日本語") || t.includes("français") || t.includes("english"));
+    if (!esSelectorIdioma || prefersReduced) return;
+
+    clearTimeout(langTimer);
+    overlay.classList.add("activo");
+    langTimer = setTimeout(() => {
+      overlay.classList.remove("activo");
+    }, 1100);
+  });
+
+  // 4) Bloc de notas abierto desde el origen del botón + Nueva Nota
+  let lastNoteBtnRect = null;
+  document.addEventListener("pointerdown", (e) => {
+    const btn = Array.from(document.querySelectorAll("button, a, [onclick]")).find(
+      (el) => el.contains(e.target) && /\+\s*nueva\s*nota/i.test(el.innerText || "")
+    );
+    if (btn) lastNoteBtnRect = btn.getBoundingClientRect();
+  }, { capture: true, passive: true });
+
+  const notasHost = document.getElementById("nota-contenido")?.closest(".tarjeta-seccion, .modal, section, div") || document.body;
+  const notasObs = new MutationObserver(() => {
+    const editor = document.getElementById("nota-contenido");
+    if (!editor || prefersReduced) return;
+    const cont = editor.closest(".tarjeta-seccion, .modal, [id*='editor'], [id*='nota-modal']") || editor.parentElement;
+    if (!cont || cont.dataset.sbAnimDone === "1") return;
+    const rect = cont.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    if (lastNoteBtnRect) {
+      const dx = (lastNoteBtnRect.left + lastNoteBtnRect.width / 2) - (rect.left + rect.width / 2);
+      const dy = (lastNoteBtnRect.top + lastNoteBtnRect.height / 2) - (rect.top + rect.height / 2);
+      cont.style.setProperty("--sb-dx", `${Math.round(dx)}px`);
+      cont.style.setProperty("--sb-dy", `${Math.round(dy)}px`);
+    }
+    cont.dataset.sbAnimDone = "1";
+    cont.classList.remove("sb-nota-origin-open");
+    void cont.offsetWidth;
+    cont.classList.add("sb-nota-origin-open");
+    setTimeout(() => { cont.dataset.sbAnimDone = "0"; }, 340);
+  });
+  notasObs.observe(notasHost, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+})();
+</script>
+<script id="sb-buzon-v5">
+(function () {
+  "use strict";
+  if (window.__sbBuzonV5Loaded) return;
+  window.__sbBuzonV5Loaded = true;
+
+  const PIN_ID = "sb-v5-noticia-fijada";
+  let timer = null;
+  let pausar = false;
+
+  const AVISO = {
+    titulo: "Noticia importante: StudyBox v5 ya disponible",
+    items: [
+      "Bloc de notas con funciones avanzadas: deshacer/rehacer, tamaños, ::, contador, historial de versiones, PIN de 4 dígitos y modo oscuro.",
+      "Calculadora con funciones avanzadas: modo científico, conversores de 2 cuadros, descuentos, IMC en cm/kg y divisas en azul oscuro.",
+      "Traductor con funciones avanzadas: vista propia desde Inicio, 10 idiomas con, origen/destino con intercambio, traducción en vivo, voz a 0.7x, frases rápidas sin conexión, historial y favoritos.",
+      "Transiciones fluidas: cuadro azul deslizable en la barra, despliegue vertical en paneles, esqueleto al cambiar idioma y apertura desde el botón en notas."
+    ]
+  };
+
+  function crearTarjetaFijada() {
+    const card = document.createElement("div");
+    card.id = PIN_ID;
+    card.className = "sb-buzon-pinned";
+    card.dataset.pinned = "true";
+    card.innerHTML = `
+      <span class="sb-buzon-pin-tag">📌 Fijado para todos los usuarios</span>
+      <div style="font-weight:800;font-size:15px;">${AVISO.titulo}</div>
+      <ul class="sb-buzon-lista-v5">
+        ${AVISO.items.map((txt) => `<li>${txt}</li>`).join("")}
+      </ul>
+    `;
+    return card;
+  }
+
+  function buscarTarjetaBuzon() {
+    const porId = document.querySelector(
+      "#lista-buzon, #buzon-lista, #mensajes-buzon, #vista-buzon, #seccion-buzon, [data-vista='buzon']"
+    );
+    if (porId) return porId;
+
+    const nodos = Array.from(document.querySelectorAll("section, div, ul"));
+    return nodos.find((el) => {
+      const txt = (el.textContent || "").trim();
+      const esTarjeta = el.children.length >= 1 && el.children.length <= 6 && txt.length < 300;
+      return esTarjeta && /(^|\s)buzón(\s|$)/i.test(txt) && !txt.includes("Amigos y Conectados");
+    }) || null;
+  }
+
+  function aplicarFijado() {
+    if (pausar) return;
+    const host = buscarTarjetaBuzon();
+    if (!host) return;
+
+    pausar = true;
+    let card = document.getElementById(PIN_ID);
+    if (!card) card = crearTarjetaFijada();
+
+    const listaInterna = host.querySelector("ul, ol, [class*='lista'], [class*='mensajes']");
+    const destino = listaInterna || host;
+
+    if (destino === host && getComputedStyle(host).display !== "flex") {
+      host.style.display = "flex";
+      host.style.flexDirection = "column";
+    }
+
+    if (destino.firstElementChild !== card) {
+      destino.prepend(card);
+    }
+    pausar = false;
+  }
+
+  const obs = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(aplicarFijado, 180);
+  });
+
+  obs.observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicarFijado, 250));
+  } else {
+    setTimeout(aplicarFijado, 250);
+  }
+})();
+</script>
 </body>
 </html>
